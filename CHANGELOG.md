@@ -4,6 +4,8 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-11-30
+
 ### Added
 
 - `Grok` is a new named export and an alias of the `SpaceXSI` client class, so `new Grok()`, `instanceof Grok`, and the `Grok` type all work. It is not deprecated.
