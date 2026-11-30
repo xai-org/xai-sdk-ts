@@ -44,27 +44,30 @@ async function smoke(tarball, name, dir) {
     JSON.stringify({ private: true, type: "module" }),
   );
   await writeFile(path.join(dir, "esm.mjs"), `
-    import { SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI } from "${name}";
+    import { Grok, SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI } from "${name}";
     if (SDK_VERSION !== ${JSON.stringify(PACKAGE.version)}) throw new Error("bad ESM version");
     if (SDK_USER_AGENT !== \`xai-sdk/\${SDK_VERSION} (typescript)\`) throw new Error("bad ESM user agent");
     if (typeof SpaceXSI !== "function") throw new Error("missing ESM client");
     if (SpaceXAI !== SpaceXSI) throw new Error("missing ESM SpaceXAI alias");
+    if (Grok !== SpaceXSI) throw new Error("missing ESM Grok alias");
     if (typeof new SpaceXSI({ apiKey: "test" }).images.generate !== "function") throw new Error("missing ESM images");
     const { xSearch } = await import("${name}/tools");
     if (xSearch().type !== "x_search") throw new Error("missing ESM tool helpers");
   `);
   await writeFile(path.join(dir, "cjs.cjs"), `
-    const { SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI } = require("${name}");
+    const { Grok, SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI } = require("${name}");
     if (SDK_VERSION !== ${JSON.stringify(PACKAGE.version)}) throw new Error("bad CJS version");
     if (SDK_USER_AGENT !== \`xai-sdk/\${SDK_VERSION} (typescript)\`) throw new Error("bad CJS user agent");
     if (typeof SpaceXSI !== "function") throw new Error("missing CJS client");
     if (SpaceXAI !== SpaceXSI) throw new Error("missing CJS SpaceXAI alias");
+    if (Grok !== SpaceXSI) throw new Error("missing CJS Grok alias");
     if (typeof new SpaceXSI({ apiKey: "test" }).images.generate !== "function") throw new Error("missing CJS images");
     const { xSearch } = require("${name}/tools");
     if (xSearch().type !== "x_search") throw new Error("missing CJS tool helpers");
   `);
   await writeFile(path.join(dir, "consumer.ts"), `
     import {
+      Grok,
       SpaceXAI,
       SpaceXSI,
       isImageGenerationCall,
@@ -101,6 +104,8 @@ async function smoke(tarball, name, dir) {
     const client: SpaceXSI = new SpaceXSI({ apiKey: "test", fetch: globalThis.fetch });
     const legacyClient: SpaceXAI = new SpaceXAI({ apiKey: "test" });
     const renamedClient: SpaceXSI = legacyClient;
+    const grokClient: Grok = new Grok({ apiKey: "test" });
+    const grokAsSpaceXSI: SpaceXSI = grokClient;
     const imageModel: KnownImageModelId = "grok-imagine-image-2.0";
     const generate: ImageGenerateParams = {
       model: imageModel,
@@ -119,7 +124,7 @@ async function smoke(tarball, name, dir) {
     void client.voice.speak({ text: "Hi [pause] there.", language: "en" });
     // @ts-expect-error Unknown speech tags are type errors in string literals.
     void client.voice.speak({ text: "Hi [laff] there.", language: "en" });
-    void [model, futureModel, deleted, functionTool, webSearchTool, params, client, renamedClient, xSearchTool];
+    void [model, futureModel, deleted, functionTool, webSearchTool, params, client, renamedClient, grokAsSpaceXSI, xSearchTool];
     void [imageModel, generate, edit, imageResponse, imageTool, imageCalls];
   `);
   await writeFile(

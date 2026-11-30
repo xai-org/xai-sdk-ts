@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import { type CreateParams, SpaceXAI, SpaceXSI, SDK_VERSION } from "../src/index.js";
+import { type CreateParams, Grok, SpaceXAI, SpaceXSI, SDK_VERSION } from "../src/index.js";
 import { completedResponse, createBody, jsonResponse, mockFetch, usageFixture } from "./helpers.js";
 
 function client(fetch: typeof globalThis.fetch): SpaceXSI {
@@ -265,5 +265,20 @@ describe("SpaceXAI", () => {
     expect(client(fetch)).toBeInstanceOf(SpaceXAI);
     expectTypeOf<SpaceXAI>().toEqualTypeOf<SpaceXSI>();
     expect((await legacy.responses.create(createBody)).toText()).toBe("Hello world");
+  });
+});
+
+describe("Grok", () => {
+  it("is the same client as SpaceXSI, under another name", async () => {
+    const { fetch } = mockFetch(() => jsonResponse(completedResponse));
+    const grok: Grok = new Grok({ apiKey: "test-key", fetch, maxRetries: 0 });
+
+    expect(Grok).toBe(SpaceXSI);
+    expect(grok).toBeInstanceOf(SpaceXSI);
+    expect(grok).toBeInstanceOf(SpaceXAI);
+    expect(grok).toBeInstanceOf(Grok);
+    expect(client(fetch)).toBeInstanceOf(Grok);
+    expectTypeOf<Grok>().toEqualTypeOf<SpaceXSI>();
+    expect((await grok.responses.create(createBody)).toText()).toBe("Hello world");
   });
 });
