@@ -34,33 +34,33 @@ Use Grok from TypeScript with a typed, ESM client built on the SpaceXSI REST API
 Install the package with your preferred package manager:
 
 ```bash
-npm install @xai-official/sdk
-```
-
-```bash
-pnpm add @xai-official/sdk
-```
-
-Every release is also published as `@grok/sdk`. It is the same build with the same version, so you can install either name:
-
-```bash
 npm install @grok/sdk
 ```
 
-If you install `@grok/sdk`, import from `@grok/sdk` and `@grok/sdk/tools` wherever the examples below use `@xai-official/sdk`.
+```bash
+pnpm add @grok/sdk
+```
+
+Every release is also published as `@xai-official/sdk`. It is the same build with the same version, so you can install either name:
+
+```bash
+npm install @xai-official/sdk
+```
+
+If you install `@xai-official/sdk`, import from `@xai-official/sdk` and `@xai-official/sdk/tools` wherever the examples below use `@grok/sdk`.
 
 ## Quickstart
 
-Set your API key in the environment. The client reads `XAI_API_KEY` automatically.
+Set your API key in the environment. The client reads `XAI_API_KEY` or `GROK_API_KEY` automatically. It checks `XAI_API_KEY` first and falls back to `GROK_API_KEY` if `XAI_API_KEY` is unset or empty.
 
 ```bash
 export XAI_API_KEY="your-api-key"
 ```
 
 ```ts
-import { SpaceXSI } from "@xai-official/sdk";
+import { Grok } from "@grok/sdk";
 
-const client = new SpaceXSI();
+const client = new Grok();
 
 const response = await client.responses.create({
   model: "grok-4.7",
@@ -72,7 +72,7 @@ console.log(response.toText());
 
 Keep API keys on the server. The SDK blocks browser and Worker use by default because shipping a secret key to client-side code exposes it to users.
 
-The client used to be named `SpaceXAI`. That name still works as a deprecated alias of `SpaceXSI`, so existing code runs unchanged.
+`SpaceXSI` and the deprecated `SpaceXAI` are aliases of the same `Grok` client class, so existing code runs unchanged.
 
 ## Streaming
 
@@ -141,9 +141,9 @@ Responses are not stored by default. Use `toInput()` to carry the model output, 
 
 ```ts
 import { randomUUID } from "node:crypto";
-import { type InputItem, SpaceXSI } from "@xai-official/sdk";
+import { type InputItem, Grok } from "@grok/sdk";
 
-const client = new SpaceXSI();
+const client = new Grok();
 const promptCacheKey = `conversation:${randomUUID()}`;
 const input: Array<InputItem> = [
   { role: "user", content: "My name is Ada. Remember it." },
@@ -378,7 +378,7 @@ To speak each line while the model writes the next one, call `client.voice.speak
 The `"json"` event runs `parsePartialJson()` on the text received so far, and you can call it yourself. It works like `JSON.parse` on JSON that's cut off partway: instead of throwing, it returns what's there so far, with open strings, arrays, and objects closed. It returns `undefined` when the text holds no value yet or is broken rather than unfinished:
 
 ```ts
-import { parsePartialJson } from "@xai-official/sdk";
+import { parsePartialJson } from "@grok/sdk";
 
 parsePartialJson('{"title":"Why the'); // { title: "Why the" }
 parsePartialJson('{"title":"Why the sky is blue","minutes":1'); // { title: "Why the sky is blue" }
@@ -403,9 +403,9 @@ for await (const event of stream) {
 Describe functions with JSON Schema, run the requested function in your application, then return its output to the model:
 
 ```ts
-import { type InputItem, type Tool, isFunctionCall, SpaceXSI } from "@xai-official/sdk";
+import { type InputItem, type Tool, isFunctionCall, Grok } from "@grok/sdk";
 
-const client = new SpaceXSI();
+const client = new Grok();
 const prompt = "What is the weather in San Francisco?";
 const input: Array<InputItem> = [{ role: "user", content: prompt }];
 const getWeatherTool: Tool = {
@@ -466,9 +466,9 @@ Treat function names and arguments as untrusted input. Only dispatch functions y
 To let the model call tools until it has an answer, run a loop. Stream a turn, run each function call as soon as it finishes streaming, then send the outputs back along with the model's output. Stop when a turn makes no function calls, and cap the number of turns so a model that keeps calling tools can't loop forever. This reuses `getWeatherTool` and `getWeather` from the example above:
 
 ```ts
-import { type FunctionToolCall, type InputItem, type Tool, SpaceXSI } from "@xai-official/sdk";
+import { type FunctionToolCall, type InputItem, type Tool, Grok } from "@grok/sdk";
 
-const client = new SpaceXSI();
+const client = new Grok();
 const tools: Array<Tool> = [getWeatherTool];
 const handlers: Record<string, (args: unknown) => Promise<unknown>> = {
   get_weather: getWeather,
@@ -523,9 +523,9 @@ With the `shell` tool, the model writes shell commands and your application runs
 
 ```ts
 import { exec } from "node:child_process";
-import { SpaceXSI } from "@xai-official/sdk";
+import { Grok } from "@grok/sdk";
 
-const client = new SpaceXSI();
+const client = new Grok();
 
 const stream = await client.responses.create({
   model: "grok-4.7",
@@ -569,7 +569,7 @@ Asked to write release notes, the model reads `./skills/release-notes/SKILL.md`,
 
 ## Built-in tools
 
-Besides your own functions, the API has built-in tools. Create them with the helpers from `@xai-official/sdk/tools`, which check each tool's options as you type. SpaceXSI runs these tools and includes their results in the response:
+Besides your own functions, the API has built-in tools. Create them with the helpers from `@grok/sdk/tools`, which check each tool's options as you type. SpaceXSI runs these tools and includes their results in the response:
 
 - `webSearch()` (`web_search`) searches the web. Options include `allowed_domains`, `excluded_domains`, `user_location`, and `search_context_size`.
 - `xSearch()` (`x_search`) searches posts on X. Options include `allowed_x_handles`, `excluded_x_handles`, `from_date`, and `to_date`.
@@ -588,10 +588,10 @@ The helpers return plain tool objects, so you can also write `{ type: "web_searc
 Add the web search tool when a prompt needs current information:
 
 ```ts
-import { SpaceXSI } from "@xai-official/sdk";
-import { webSearch } from "@xai-official/sdk/tools";
+import { Grok } from "@grok/sdk";
+import { webSearch } from "@grok/sdk/tools";
 
-const client = new SpaceXSI();
+const client = new Grok();
 
 const response = await client.responses.create({
   model: "grok-4.7",
@@ -608,7 +608,7 @@ console.log(response.usage.num_server_side_tools_used);
 Search posts on X, optionally limited to certain accounts and dates:
 
 ```ts
-import { xSearch } from "@xai-official/sdk/tools";
+import { xSearch } from "@grok/sdk/tools";
 
 const response = await client.responses.create({
   model: "grok-4.7",
@@ -636,7 +636,7 @@ await stream
 Let the model write and run Python for calculations and data analysis:
 
 ```ts
-import { codeExecution } from "@xai-official/sdk/tools";
+import { codeExecution } from "@grok/sdk/tools";
 
 const response = await client.responses.create({
   model: "grok-4.7",
@@ -652,7 +652,7 @@ The code runs in a sandbox with common libraries installed. The tool takes no op
 Search documents you've added to [collections](https://docs.x.ai/developers/files/collections):
 
 ```ts
-import { collectionsSearch } from "@xai-official/sdk/tools";
+import { collectionsSearch } from "@grok/sdk/tools";
 
 const response = await client.responses.create({
   model: "grok-4.7",
@@ -666,7 +666,7 @@ const response = await client.responses.create({
 Give the model the tools of a remote MCP server. SpaceXSI connects to the server and calls its tools during the response:
 
 ```ts
-import { mcp } from "@xai-official/sdk/tools";
+import { mcp } from "@grok/sdk/tools";
 
 const response = await client.responses.create({
   model: "grok-4.7",
@@ -683,10 +683,10 @@ Add the image generation tool to let the model create or edit images as one step
 
 ```ts
 import { writeFile } from "node:fs/promises";
-import { isImageGenerationCall, SpaceXSI } from "@xai-official/sdk";
-import { imageGeneration } from "@xai-official/sdk/tools";
+import { isImageGenerationCall, Grok } from "@grok/sdk";
+import { imageGeneration } from "@grok/sdk/tools";
 
-const client = new SpaceXSI();
+const client = new Grok();
 
 const response = await client.responses.create({
   model: "grok-4.7",
@@ -727,7 +727,7 @@ import {
   isFunctionCall,
   isMessage,
   isReasoning,
-} from "@xai-official/sdk";
+} from "@grok/sdk";
 
 for (const item of response.output) {
   if (isMessage(item)) {
@@ -1048,7 +1048,7 @@ await writeFile("welcome.mp3", await speech.bytes());
 Shape the delivery with [speech tags](https://docs.x.ai/developers/model-capabilities/audio/text-to-speech#speech-tags) in the text. Inline tags such as `[pause]`, `[long-pause]`, and `[laugh]` go where the sound should happen, and wrapping tags such as `<whisper>It's a secret.</whisper>` change how the enclosed text is spoken. The API doesn't report mistakes in tags, so TypeScript checks string literals as you type: it flags unknown tags such as `[laff]` and suggests the closest one, and it catches wrapping tags that are never closed, closed without being opened, or closed in the wrong order. Bracketed text counts as a tag when it's a known tag, has a hyphen, or resembles a known tag, so text such as `[they]` in a quote is read aloud and isn't flagged. To use a tag released after this SDK version, add `as UnsafeSpeechText` to the text, which skips the check. Searching for `UnsafeSpeechText` then finds every tag to clean up once the SDK knows it:
 
 ```ts
-import { type UnsafeSpeechText } from "@xai-official/sdk";
+import { type UnsafeSpeechText } from "@grok/sdk";
 
 await client.voice.speak({
   text: "Hello [new-tag] there." as UnsafeSpeechText,
@@ -1059,7 +1059,7 @@ await client.voice.speak({
 The type check only covers string literals, so text typed as `string` is sent unchecked. That matters for text you don't write yourself, such as a script the model wrote or text your users submit: the model can make up a tag such as `[laff]`, and the API reads it aloud. Put the real tags in the prompt with `INLINE_SPEECH_TAGS` and `WRAPPING_SPEECH_TAGS`, then call `stripInvalidSpeechTags()` before speaking, which removes any tag the API wouldn't recognize, and markup such as `<citation id="web:23"/>`, and keeps the words they wrap. `checkSpeechText()` returns the same problems the type check reports, for logging, for showing to a user, or for asking the model to fix its text:
 
 ```ts
-import { INLINE_SPEECH_TAGS, checkSpeechText, stripInvalidSpeechTags } from "@xai-official/sdk";
+import { INLINE_SPEECH_TAGS, checkSpeechText, stripInvalidSpeechTags } from "@grok/sdk";
 
 const tags = INLINE_SPEECH_TAGS.map((tag) => `[${tag}]`).join(", ");
 const response = await client.responses.create({
@@ -1166,7 +1166,7 @@ const text = new TextDecoder().decode(
 Use model IDs directly. `ModelId` suggests known string literals while still accepting models released after the installed SDK version:
 
 ```ts
-import { type KnownModelId } from "@xai-official/sdk";
+import { type KnownModelId } from "@grok/sdk";
 
 const model: KnownModelId = "grok-4.7";
 
@@ -1184,7 +1184,7 @@ console.log(modelInfo);
 Image generation models have their own catalog, which includes modalities, aliases, and pricing. `ImageModelId` and `KnownImageModelId` work the same way as the text model types:
 
 ```ts
-import { type KnownImageModelId } from "@xai-official/sdk";
+import { type KnownImageModelId } from "@grok/sdk";
 
 const imageModel: KnownImageModelId = "grok-imagine-image-2.0";
 
@@ -1273,7 +1273,7 @@ This works for `files.list()`, `batches.list()`, `batches.results()`, `batches.r
 Configure defaults on the client:
 
 ```ts
-const client = new SpaceXSI({
+const client = new Grok({
   timeout: 60_000,
   idleTimeout: 30_000,
   maxRetries: 2,
@@ -1318,7 +1318,7 @@ import {
   APIError,
   AuthenticationError,
   RateLimitError,
-} from "@xai-official/sdk";
+} from "@grok/sdk";
 
 try {
   await client.responses.create({
@@ -1327,7 +1327,7 @@ try {
   });
 } catch (error) {
   if (error instanceof AuthenticationError) {
-    console.error("Check XAI_API_KEY");
+    console.error("Check XAI_API_KEY or GROK_API_KEY");
   } else if (error instanceof RateLimitError) {
     console.error("Rate limited. Retry later.");
   } else if (APIError.is(error)) {
@@ -1337,6 +1337,8 @@ try {
   }
 }
 ```
+
+The client checks `XAI_API_KEY` first and falls back to `GROK_API_KEY` if `XAI_API_KEY` is unset or empty, so when both are set, `XAI_API_KEY` is the key in use.
 
 The SDK exports `APIConnectionError`, `APIProtocolError`, `APIStatusError`, `AbortError`, `AuthenticationError`, `NotFoundError`, `OverloadedError`, `PermissionDeniedError`, `RateLimitError`, and `TimeoutError`.
 
