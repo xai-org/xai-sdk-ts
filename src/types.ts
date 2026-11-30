@@ -536,8 +536,9 @@ export type ResponseHook = (response: Response) => void | Promise<void>;
 
 export type ClientOptions = {
   /**
-   * Secret API key. Prefer `XAI_API_KEY` in Node. Do not construct this client
-   * in a browser with a real key — put a backend in front.
+   * Secret API key. Prefer `XAI_API_KEY` or `GROK_API_KEY` in Node, where `XAI_API_KEY`
+   * is used when both are set. Do not construct this client in a browser with a real
+   * key. Put a backend in front instead.
    */
   apiKey?: string;
   /**

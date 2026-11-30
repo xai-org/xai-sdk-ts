@@ -54,7 +54,7 @@ export class SpaceXSI {
     if (!apiKey) {
       throw new Error(
         isNode()
-          ? "SpaceXSI: apiKey is missing (set XAI_API_KEY or pass apiKey)"
+          ? "SpaceXSI: apiKey is missing (set XAI_API_KEY or GROK_API_KEY, or pass apiKey)"
           : "SpaceXSI: pass apiKey from a server; do not use a secret API key in browsers or Workers",
       );
     }
@@ -92,6 +92,11 @@ export class SpaceXSI {
     };
   }
 }
+
+/** An alias of `SpaceXSI`. */
+export const Grok = SpaceXSI;
+/** An alias of `SpaceXSI`. */
+export type Grok = SpaceXSI;
 
 /** @deprecated Renamed to `SpaceXSI`, which this is an alias of. */
 export const SpaceXAI = SpaceXSI;

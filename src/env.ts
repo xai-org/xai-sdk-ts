@@ -33,9 +33,14 @@ export function assertNodeVersion(): void {
   }
 }
 
+/** `XAI_API_KEY` is checked first, then `GROK_API_KEY`. An empty value counts as unset. */
 export function readEnvApiKey(): string | undefined {
-  const key = nodeProcess()?.env?.XAI_API_KEY;
-  return key && key.length > 0 ? key : undefined;
+  const env = nodeProcess()?.env;
+  for (const name of ["XAI_API_KEY", "GROK_API_KEY"]) {
+    const key = env?.[name];
+    if (key && key.length > 0) return key;
+  }
+  return undefined;
 }
 
 export function debugEnabled(): boolean {

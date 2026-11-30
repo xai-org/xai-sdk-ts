@@ -4,6 +4,11 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+### Added
+
+- `Grok` is a new named export and an alias of the `SpaceXSI` client class, so `new Grok()`, `instanceof Grok`, and the `Grok` type all work. It is not deprecated.
+- The client reads the API key from `GROK_API_KEY` when `XAI_API_KEY` is not set or is empty. `XAI_API_KEY` is used when both are set, and the `apiKey` option still overrides both. The error for a missing key names both variables.
+
 ## [0.2.11] - 2026-11-25
 
 ### Added
