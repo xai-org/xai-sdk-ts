@@ -7,7 +7,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const repo = join(root, "..");
 
 if (!existsSync(join(repo, "node_modules", "typescript", "bin", "tsc"))) {
-  console.error("@xai-official/sdk: dist/ is missing and typescript is not installed; run pnpm build");
+  console.error("@grok/sdk: dist/ is missing and typescript is not installed; run pnpm build");
   process.exit(1);
 }
 
