@@ -21,7 +21,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 /** Second npm name for every release. The build is the same as the main package. */
-export const MIRROR_PACKAGE_NAME = "@grok/sdk";
+export const MIRROR_PACKAGE_NAME = "@xai-official/sdk";
 
 function run(command, args, cwd, env = process.env) {
   const result = spawnSync(command, args, { cwd, encoding: "utf8", env });

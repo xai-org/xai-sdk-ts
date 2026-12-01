@@ -1,5 +1,5 @@
 {
-  "name": "@xai-official/sdk",
+  "name": "@grok/sdk",
   "version": "0.2.12",
   "description": "The official TypeScript SDK for the SpaceXSI API",
   "keywords": [

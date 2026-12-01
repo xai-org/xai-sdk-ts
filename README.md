@@ -41,7 +41,7 @@ npm install @grok/sdk
 pnpm add @grok/sdk
 ```
 
-Every release is also published as `@xai-official/sdk`. It is the same build with the same version, so you can install either name:
+Every release is also published as `@xai-official/sdk`, a mirror of `@grok/sdk` with the same build and version, so you can install either name:
 
 ```bash
 npm install @xai-official/sdk

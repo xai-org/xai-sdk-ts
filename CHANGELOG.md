@@ -4,6 +4,10 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+### Changed
+
+- `@grok/sdk` is now the main npm package name. `@xai-official/sdk` is still published with every release as a mirror, with the same build and version, so existing installs and imports keep working with no code changes.
+
 ## [0.2.12] - 2026-11-30
 
 ### Added
