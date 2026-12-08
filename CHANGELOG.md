@@ -4,6 +4,8 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-10
+
 ### Added
 
 - Realtime voice (Speech to Speech) WebSocket client: `client.voice.realtime.connect()` for server-side API key authentication via the `Authorization` header (using Node.js 22.13+ built-in `WebSocket` or a custom `WebSocket` constructor), and standalone `connectRealtime({ clientSecret })` for browser and ephemeral-token authentication via the `xai-client-secret.<token>` subprotocol.
