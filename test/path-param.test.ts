@@ -72,6 +72,8 @@ describe("resource methods reject ids that would retarget the request", () => {
     ["voice.custom.update", (c, id) => c.voice.custom.update(id, {})],
     ["voice.custom.delete", (c, id) => c.voice.custom.delete(id)],
     ["voice.custom.getAudio", (c, id) => c.voice.custom.getAudio(id)],
+    ["voice.calls.hangup", (c, id) => c.voice.calls.hangup(id)],
+    ["voice.calls.refer", (c, id) => c.voice.calls.refer(id, { target_uri: "sip:agent@example.com" })],
   ];
 
   // batches.wait and videos.wait poll on timers. Every row runs under fake timers, so a poll interval or timeout

@@ -3,7 +3,12 @@ import { APIProtocolError, requestIds } from "../errors.js";
 import { BinaryResponse } from "../binary.js";
 import { tokenPages, type PagePromise } from "../pagination.js";
 import { readAudioFormat, type AudioFileFormat } from "../porcelain.js";
+import { connectRealtimeServer, type RealtimeConnection } from "../realtime.js";
 import { requireRecord } from "./shared.js";
+import type {
+  RealtimeCallReferParams,
+  RealtimeConnectOptions,
+} from "../realtime-types.js";
 import type {
   ClientSecret,
   ClientSecretCreateParams,
@@ -100,10 +105,14 @@ function toCustomVoice(result: SendResult): CustomVoice & { http: HttpMeta } {
 export class VoiceResource {
   readonly custom: CustomVoices;
   readonly clientSecrets: ClientSecrets;
+  readonly realtime: RealtimeVoice;
+  readonly calls: RealtimeCalls;
 
   constructor(private readonly client: SpaceXSI) {
     this.custom = new CustomVoices(client);
     this.clientSecrets = new ClientSecrets(client);
+    this.realtime = new RealtimeVoice(client);
+    this.calls = new RealtimeCalls(client);
   }
 
   speak<T extends string, Timestamps extends boolean | undefined = undefined>(
@@ -300,5 +309,49 @@ export class ClientSecrets {
       });
     }
     return { ...(secret as ClientSecret), http: result.http };
+  }
+}
+
+export class RealtimeVoice {
+  constructor(private readonly client: SpaceXSI) {}
+
+  /**
+   * Open a server-side WebSocket connection to the Grok Realtime Speech to Speech API.
+   *
+   * Authenticates with the client's API key via the `Authorization: Bearer` upgrade header.
+   * For browser clients, mint an ephemeral token with `client.voice.clientSecrets.create()`
+   * on your server and call `connectRealtime({ clientSecret })` in the browser.
+   */
+  async connect(options: RealtimeConnectOptions = {}): Promise<RealtimeConnection> {
+    return await connectRealtimeServer(this.client, options);
+  }
+}
+
+export class RealtimeCalls {
+  constructor(private readonly client: SpaceXSI) {}
+
+  /** End an active SIP call. */
+  async hangup(callId: string, opts?: RequestOpts): Promise<{ http: HttpMeta }> {
+    const result = await send(this.client, {
+      method: "POST",
+      path: `/realtime/calls/${pathParam(callId)}/hangup`,
+      opts,
+    });
+    return { http: result.http };
+  }
+
+  /** Transfer an active SIP call to a PSTN (`tel:+E.164`) or SIP (`sip:user@host`) destination. */
+  async refer(
+    callId: string,
+    body: RealtimeCallReferParams,
+    opts?: RequestOpts,
+  ): Promise<{ http: HttpMeta }> {
+    const result = await send(this.client, {
+      method: "POST",
+      path: `/realtime/calls/${pathParam(callId)}/refer`,
+      body,
+      opts,
+    });
+    return { http: result.http };
   }
 }
