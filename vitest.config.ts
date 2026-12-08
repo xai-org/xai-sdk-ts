@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/generated/**", "src/models.ts", "src/types.ts", "src/version.ts"],
+      exclude: ["src/generated/**", "src/models.ts", "src/realtime-types.ts", "src/types.ts", "src/version.ts"],
       reporter: ["text", "json-summary"],
       thresholds: {
         lines: 85,

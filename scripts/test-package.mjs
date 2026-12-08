@@ -44,24 +44,34 @@ async function smoke(tarball, name, dir) {
     JSON.stringify({ private: true, type: "module" }),
   );
   await writeFile(path.join(dir, "esm.mjs"), `
-    import { Grok, SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI } from "${name}";
+    import { Grok, RealtimeConnection, SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI, connectRealtime } from "${name}";
     if (SDK_VERSION !== ${JSON.stringify(PACKAGE.version)}) throw new Error("bad ESM version");
     if (SDK_USER_AGENT !== \`xai-sdk/\${SDK_VERSION} (typescript)\`) throw new Error("bad ESM user agent");
     if (typeof SpaceXSI !== "function") throw new Error("missing ESM client");
     if (SpaceXAI !== SpaceXSI) throw new Error("missing ESM SpaceXAI alias");
     if (Grok !== SpaceXSI) throw new Error("missing ESM Grok alias");
-    if (typeof new SpaceXSI({ apiKey: "test" }).images.generate !== "function") throw new Error("missing ESM images");
+    if (typeof connectRealtime !== "function") throw new Error("missing ESM connectRealtime");
+    if (typeof RealtimeConnection !== "function") throw new Error("missing ESM RealtimeConnection");
+    const sdkClient = new SpaceXSI({ apiKey: "test" });
+    if (typeof sdkClient.images.generate !== "function") throw new Error("missing ESM images");
+    if (typeof sdkClient.voice.realtime.connect !== "function") throw new Error("missing ESM voice.realtime.connect");
+    if (typeof sdkClient.voice.calls.hangup !== "function") throw new Error("missing ESM voice.calls.hangup");
     const { xSearch } = await import("${name}/tools");
     if (xSearch().type !== "x_search") throw new Error("missing ESM tool helpers");
   `);
   await writeFile(path.join(dir, "cjs.cjs"), `
-    const { Grok, SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI } = require("${name}");
+    const { Grok, RealtimeConnection, SDK_USER_AGENT, SDK_VERSION, SpaceXAI, SpaceXSI, connectRealtime } = require("${name}");
     if (SDK_VERSION !== ${JSON.stringify(PACKAGE.version)}) throw new Error("bad CJS version");
     if (SDK_USER_AGENT !== \`xai-sdk/\${SDK_VERSION} (typescript)\`) throw new Error("bad CJS user agent");
     if (typeof SpaceXSI !== "function") throw new Error("missing CJS client");
     if (SpaceXAI !== SpaceXSI) throw new Error("missing CJS SpaceXAI alias");
     if (Grok !== SpaceXSI) throw new Error("missing CJS Grok alias");
-    if (typeof new SpaceXSI({ apiKey: "test" }).images.generate !== "function") throw new Error("missing CJS images");
+    if (typeof connectRealtime !== "function") throw new Error("missing CJS connectRealtime");
+    if (typeof RealtimeConnection !== "function") throw new Error("missing CJS RealtimeConnection");
+    const sdkClient = new SpaceXSI({ apiKey: "test" });
+    if (typeof sdkClient.images.generate !== "function") throw new Error("missing CJS images");
+    if (typeof sdkClient.voice.realtime.connect !== "function") throw new Error("missing CJS voice.realtime.connect");
+    if (typeof sdkClient.voice.calls.hangup !== "function") throw new Error("missing CJS voice.calls.hangup");
     const { xSearch } = require("${name}/tools");
     if (xSearch().type !== "x_search") throw new Error("missing CJS tool helpers");
   `);
@@ -70,6 +80,7 @@ async function smoke(tarball, name, dir) {
       Grok,
       SpaceXAI,
       SpaceXSI,
+      connectRealtime,
       isImageGenerationCall,
       type CreateParams,
       type DeletedResponse,
@@ -81,6 +92,10 @@ async function smoke(tarball, name, dir) {
       type KnownModelId,
       type ModelId,
       type OutputItem,
+      type RealtimeClientEvent,
+      type RealtimeServerEvent,
+      type RealtimeServerEventOf,
+      type RealtimeUnknownServerEvent,
       type Tool,
     } from "${name}";
     import { xSearch } from "${name}/tools";
@@ -124,6 +139,14 @@ async function smoke(tarball, name, dir) {
     void client.voice.speak({ text: "Hi [pause] there.", language: "en" });
     // @ts-expect-error Unknown speech tags are type errors in string literals.
     void client.voice.speak({ text: "Hi [laff] there.", language: "en" });
+    const rtEvent: RealtimeClientEvent = { type: "response.create" };
+    const rtDone: RealtimeServerEventOf<"response.done"> | null = null;
+    const rtServerEvent: RealtimeServerEvent | null = rtDone;
+    const rtUnknown: RealtimeServerEventOf<"response.future_event"> | null = null;
+    const rtUnknownEvent: RealtimeUnknownServerEvent | null = rtUnknown;
+    const rtNarrow = (e: RealtimeServerEvent) =>
+      e.type === "response.done" ? e.response.status : e.type;
+    void [connectRealtime, rtEvent, rtServerEvent, rtUnknownEvent, rtNarrow];
     void [model, futureModel, deleted, functionTool, webSearchTool, params, client, renamedClient, grokAsSpaceXSI, xSearchTool];
     void [imageModel, generate, edit, imageResponse, imageTool, imageCalls];
   `);

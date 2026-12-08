@@ -4,6 +4,14 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+### Added
+
+- Realtime voice (Speech to Speech) WebSocket client: `client.voice.realtime.connect()` for server-side API key authentication via the `Authorization` header (using Node.js 22.13+ built-in `WebSocket` or a custom `WebSocket` constructor), and standalone `connectRealtime({ clientSecret })` for browser and ephemeral-token authentication via the `xai-client-secret.<token>` subprotocol.
+- `RealtimeConnection` with typed `send()`, binary `sendAudio()` and `onAudio()`, typed `on()` / `on("*")` listeners returning unsubscribe functions, `onError()` for protocol and transport errors, bounded async iteration (`[Symbol.asyncIterator]`), `close()`, and `closed`.
+- Exported TypeScript types for all documented Realtime client and server events (`RealtimeClientEvent`, `RealtimeServerEvent`, `RealtimeUnknownServerEvent`, `RealtimeClientEventOf`, `RealtimeServerEventOf`), session configuration (`RealtimeSessionConfig`), tools, conversation items, responses, and connection options.
+- SIP call control helpers `client.voice.calls.hangup()` (`POST /v1/realtime/calls/{call_id}/hangup`) and `client.voice.calls.refer()` (`POST /v1/realtime/calls/{call_id}/refer`).
+- Realtime `"ping"` keepalive events (`RealtimePingEvent`), additional optional live session, response, and audio delta fields (`RealtimeSession.audio` and `RealtimeSessionAudio`, `RealtimeTurnDetection` VAD parameters, `RealtimeResponse.status_details`, `RealtimeResponseDoneEvent.response_id` and `RealtimeAudioUsage`, and `audio_duration_ms` on audio delta events), and descriptive fallback `APIConnectionError` messages when WebSocket handshake or transport error events have empty messages.
+
 ## [0.2.13] - 2026-12-01
 
 ### Changed

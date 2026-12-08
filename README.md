@@ -1125,7 +1125,80 @@ console.log(voice.voice_id);
 
 Pass the returned `voice_id` to `speak()` or a realtime session like a built-in voice. `client.voice.custom` also provides `list()`, `get()`, `update()`, `delete()`, and `getAudio()`, which downloads the reference clip.
 
-Realtime voice sessions in a browser should authenticate with a short-lived client secret instead of your API key. Create one on your server:
+### Realtime voice
+
+Open a live Speech to Speech WebSocket session on your server with `client.voice.realtime.connect()`. On Node.js 22.13 and later it uses the built-in `WebSocket` and authenticates with your API key in the `Authorization` header (pass a `WebSocket` option to inject another implementation such as `ws`):
+
+```ts
+import { Grok } from "@grok/sdk";
+
+const client = new Grok();
+const connection = await client.voice.realtime.connect({
+  model: "grok-voice-latest",
+});
+
+connection.send({
+  type: "session.update",
+  session: {
+    voice: "eve",
+    instructions: "You are a helpful voice assistant.",
+    turn_detection: { type: "server_vad" },
+    tools: [
+      {
+        type: "function",
+        name: "get_weather",
+        description: "Get the current weather for a city.",
+        parameters: {
+          type: "object",
+          properties: { location: { type: "string" } },
+          required: ["location"],
+        },
+      },
+    ],
+  },
+});
+
+connection.send({
+  type: "conversation.item.create",
+  item: {
+    type: "message",
+    role: "user",
+    content: [{ type: "input_text", text: "What is the weather in San Francisco?" }],
+  },
+});
+connection.send({ type: "response.create" });
+
+let pendingToolCall = false;
+
+for await (const event of connection) {
+  if (event.type === "response.output_audio.delta") {
+    const pcm = Buffer.from(event.delta, "base64");
+    void pcm;
+  } else if (event.type === "response.function_call_arguments.done") {
+    pendingToolCall = true;
+    const args = JSON.parse(event.arguments) as { location: string };
+    const result = { location: args.location, temperatureC: 18, condition: "Sunny" };
+    connection.send({
+      type: "conversation.item.create",
+      item: {
+        type: "function_call_output",
+        call_id: event.call_id,
+        output: JSON.stringify(result),
+      },
+    });
+    connection.send({ type: "response.create" });
+  } else if (event.type === "response.done") {
+    if (!pendingToolCall) connection.close();
+    pendingToolCall = false;
+  }
+}
+
+await connection.closed;
+```
+
+You can also subscribe to individual event types with `connection.on("response.output_audio.delta", handler)` or all events with `connection.on("*", handler)`, which return an unsubscribe function. For binary audio transport (`audio.input.transport: "binary"` or `audio.output.transport: "binary"`), send raw codec bytes with `connection.sendAudio()` and receive them with `connection.onAudio()`.
+
+For browsers, authenticate with a short-lived client secret instead of your API key. Mint the secret on your server:
 
 ```ts
 const secret = await client.voice.clientSecrets.create({
@@ -1133,7 +1206,24 @@ const secret = await client.voice.clientSecrets.create({
 });
 ```
 
-Send `secret.value` to the browser, which passes `xai-client-secret.<value>` as the WebSocket subprotocol when it connects to `wss://api.x.ai/v1/realtime`. Secrets expire after 10 minutes by default, and `expires_after.seconds` can be at most 3600. Pass `session` to set the session's `model`, `instructions`, `turn_detection`, and `reasoning` when the connection opens.
+Send `secret` (or `secret.value`) to the browser and connect with `connectRealtime()`, which authenticates through the `xai-client-secret.<value>` WebSocket subprotocol without an API key or `dangerouslyAllowBrowser`:
+
+```ts
+import { connectRealtime } from "@grok/sdk";
+
+const connection = await connectRealtime({
+  clientSecret: secret,
+  model: "grok-voice-latest",
+});
+
+connection.on("response.output_audio_transcript.delta", (event) => {
+  console.log(event.delta);
+});
+```
+
+Secrets expire after 10 minutes by default, and `expires_after.seconds` can be at most 3600. Pass `session` to `clientSecrets.create()` to set the initial `model`, `instructions`, `turn_detection`, and `reasoning` when the connection opens.
+
+For SIP calls, pass `call_id` to `client.voice.realtime.connect()`, and control active calls with `client.voice.calls.refer(callId, { target_uri })` and `client.voice.calls.hangup(callId)`.
 
 ## Tokenization
 

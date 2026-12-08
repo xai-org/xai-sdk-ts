@@ -541,3 +541,26 @@ describe("voice.clientSecrets", () => {
     );
   });
 });
+
+describe("voice.calls", () => {
+  it("hangs up and refers active SIP calls", async () => {
+    const { fetch, captured } = mockFetch(() => jsonResponse({}));
+    const c = client(fetch);
+
+    const hungUp = await c.voice.calls.hangup("call_123");
+    const referred = await c.voice.calls.refer("call/456", {
+      target_uri: "sip:agent@example.com",
+    });
+
+    expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
+      "POST https://api.x.ai/v1/realtime/calls/call_123/hangup",
+      "POST https://api.x.ai/v1/realtime/calls/call%2F456/refer",
+    ]);
+    expect(await captured.requests[0]?.text()).toBe("");
+    expect(await captured.requests[1]?.json()).toEqual({
+      target_uri: "sip:agent@example.com",
+    });
+    expect(hungUp.http.requestId).toBe("req_test");
+    expect(referred.http.requestId).toBe("req_test");
+  });
+});
