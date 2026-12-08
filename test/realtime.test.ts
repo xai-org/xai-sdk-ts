@@ -571,6 +571,32 @@ describe("RealtimeConnection messaging, events, and iteration", () => {
     expect(iterated[4]).toEqual({ type: "conversation.item.future_event", item_id: "x" });
   });
 
+  it('recognizes "ping" server events and delivers them to on("ping")', async () => {
+    expect(isKnownRealtimeServerEventType("ping")).toBe(true);
+
+    const conn = await connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
+    const ws = MockWebSocket.instances[0]!;
+
+    const pings: Array<{ event_id?: string; timestamp?: number }> = [];
+    const off = conn.on("ping", (event) => {
+      pings.push({ event_id: event.event_id, timestamp: event.timestamp });
+    });
+
+    ws.emitJson({ type: "ping", event_id: "evt_ping_1", timestamp: 1_700_000_000 });
+    off();
+    ws.emitJson({ type: "ping", event_id: "evt_ping_2", timestamp: 1_700_000_030 });
+    ws.emitClose(1000, "done", true);
+
+    const iterated: Array<RealtimeServerEvent> = [];
+    for await (const event of conn) iterated.push(event);
+
+    expect(pings).toEqual([{ event_id: "evt_ping_1", timestamp: 1_700_000_000 }]);
+    expect(iterated).toEqual([
+      { type: "ping", event_id: "evt_ping_1", timestamp: 1_700_000_000 },
+      { type: "ping", event_id: "evt_ping_2", timestamp: 1_700_000_030 },
+    ]);
+  });
+
   it("isolates listener exceptions and clears listeners on close", async () => {
     const conn = await connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
     const ws = MockWebSocket.instances[0]!;
@@ -802,6 +828,35 @@ describe("RealtimeConnection messaging, events, and iteration", () => {
     await connNoIter.closed;
   });
 
+  it("falls back to a non-empty message for post-open ErrorEvent with empty messages", async () => {
+    const conn = await connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
+    const ws = MockWebSocket.instances[0]!;
+
+    const errors: Array<APIError> = [];
+    conn.onError((err) => errors.push(err));
+
+    const loop = (async () => {
+      for await (const _ of conn) {
+        // should reject when transport error fires
+      }
+    })();
+
+    const rawError = new TypeError("");
+    ws.emitError({ type: "error", message: "", error: rawError });
+    ws.emitClose(1006, "", false);
+
+    await expect(loop).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof APIConnectionError &&
+        err.message.trim().length > 0 &&
+        err.cause === rawError,
+    );
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toBeInstanceOf(APIConnectionError);
+    expect(errors[0]?.message.trim().length).toBeGreaterThan(0);
+    expect(errors[0]?.cause).toBe(rawError);
+  });
+
   it("handles pipelined next() in FIFO order, per-iterator done flag, and non-evicted errors", async () => {
     const conn = await connectRealtime({
       clientSecret: "sec",
@@ -1013,6 +1068,85 @@ describe("connect failure, abort, and timeout", () => {
     );
   });
 
+  it("falls back to a descriptive message for empty ErrorEvent on failed handshake", async () => {
+    MockWebSocket.autoOpen = false;
+
+    const secret = "xai-ephemeral-secret-do-not-leak";
+    const secretRawError = new TypeError("");
+    const secretPending = connectRealtime({
+      clientSecret: secret,
+      model: "grok-voice-latest",
+      WebSocket: MockWS,
+    });
+    const secretWs = MockWebSocket.instances[0]!;
+    secretWs.emitError({ type: "error", message: "", error: secretRawError });
+    secretWs.emitClose(1006, "", false);
+
+    await expect(secretPending).rejects.toSatisfy((err: unknown) => {
+      if (!(err instanceof APIConnectionError)) return false;
+      return (
+        err.message.trim().length > 0 &&
+        /API key|client secret/i.test(err.message) &&
+        /model/i.test(err.message) &&
+        /network/i.test(err.message) &&
+        !err.message.includes(secret) &&
+        err.cause === secretRawError
+      );
+    });
+
+    const apiKey = "xai-server-key-do-not-leak";
+    const client = new Grok({ apiKey });
+    const keyRawError = new TypeError("");
+    const keyPending = client.voice.realtime.connect({
+      model: "grok-voice-latest",
+      WebSocket: MockWS,
+    });
+    const keyWs = MockWebSocket.instances[1]!;
+    keyWs.emitError({ type: "error", message: "", error: keyRawError });
+    keyWs.emitClose(1006, "", false);
+
+    await expect(keyPending).rejects.toSatisfy((err: unknown) => {
+      if (!(err instanceof APIConnectionError)) return false;
+      return (
+        err.message.trim().length > 0 &&
+        /API key|client secret/i.test(err.message) &&
+        /model/i.test(err.message) &&
+        /network/i.test(err.message) &&
+        !err.message.includes(apiKey) &&
+        typeof err.clientRequestId === "string" &&
+        err.cause === keyRawError
+      );
+    });
+
+    const bareEvent = { type: "error", message: "" };
+    const barePending = connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
+    const bareWs = MockWebSocket.instances[2]!;
+    bareWs.emitError(bareEvent);
+    bareWs.emitClose(1006, "", false);
+
+    await expect(barePending).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof APIConnectionError &&
+        err.message.trim().length > 0 &&
+        err.cause === bareEvent,
+    );
+
+    const emptyErrWithEventMsg = new TypeError("");
+    const msgPending = connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
+    MockWebSocket.instances[3]!.emitError({
+      type: "error",
+      message: "upgrade rejected",
+      error: emptyErrWithEventMsg,
+    });
+
+    await expect(msgPending).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof APIConnectionError &&
+        err.message === "upgrade rejected" &&
+        err.cause === emptyErrWithEventMsg,
+    );
+  });
+
   it("rejects with APIConnectionError when WebSocket closes before open", async () => {
     MockWebSocket.autoOpen = false;
     const pending = connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
@@ -1216,5 +1350,37 @@ describe("Node 22 built-in WebSocket upgrade integration", () => {
 
     expect(seenProtocol).toBe("xai-client-secret.ephemeral-tok");
     expect(seenAuth).toBeUndefined();
+  });
+
+  it("rejects with a non-empty APIConnectionError when the server rejects upgrade with HTTP 400", async () => {
+    const server = createServer();
+    servers.add(server);
+    server.on("upgrade", (_req, socket) => {
+      sockets.add(socket);
+      socket.once("close", () => sockets.delete(socket));
+      socket.on("error", () => {});
+      socket.resume();
+      socket.write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+      socket.end();
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("server did not bind TCP");
+    const baseURL = `http://127.0.0.1:${address.port}/v1`;
+
+    const secret = "invalid-ephemeral-tok";
+    await expect(
+      connectRealtime({
+        clientSecret: secret,
+        baseURL,
+        model: "grok-voice-latest",
+      }),
+    ).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof APIConnectionError &&
+        err.message.trim().length > 0 &&
+        !err.message.includes(secret),
+    );
   });
 });

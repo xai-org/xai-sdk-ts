@@ -41,6 +41,9 @@ const DEFAULT_MAX_EVENT_BUFFER_SIZE = 1_000;
 const CLIENT_SECRET_PROTOCOL_PREFIX = "xai-client-secret.";
 // RFC 6455 subprotocol names must use RFC 7230 HTTP token characters.
 const WS_PROTOCOL_TOKEN_RE = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const DEFAULT_CONNECT_ERROR_MESSAGE =
+  "Realtime WebSocket connection failed before opening; check your API key or client secret, model, and network access";
+const DEFAULT_TRANSPORT_ERROR_MESSAGE = "WebSocket connection error";
 
 export const KNOWN_REALTIME_SERVER_EVENT_TYPES = [
   "session.created",
@@ -81,6 +84,7 @@ export const KNOWN_REALTIME_SERVER_EVENT_TYPES = [
   "response.mcp_call.completed",
   "response.mcp_call.failed",
   "response.done",
+  "ping",
   "error",
 ] as const;
 
@@ -156,19 +160,25 @@ function safeClose(ws: RealtimeWebSocket): void {
   }
 }
 
-function connectionErrorFromEvent(event: unknown, clientRequestId: string | null): APIError {
+function nonEmptyMessage(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function connectionErrorFromEvent(
+  event: unknown,
+  clientRequestId: string | null,
+  fallbackMessage: string,
+): APIError {
   if (isRecord(event)) {
     if (APIError.is(event.error)) return event.error;
     const cause = event.error ?? event;
-    const message =
-      event.error instanceof Error
-        ? event.error.message
-        : typeof event.message === "string" && event.message.length > 0
-          ? event.message
-          : "WebSocket connection error";
+    const errorMessage = isRecord(event.error) ? nonEmptyMessage(event.error.message) : null;
+    const message = errorMessage ?? nonEmptyMessage(event.message) ?? fallbackMessage;
     return new APIConnectionError(message, { clientRequestId, cause });
   }
-  return new APIConnectionError("WebSocket connection error", { clientRequestId, cause: event });
+  return new APIConnectionError(fallbackMessage, { clientRequestId, cause: event });
 }
 
 function closeInfoFromEvent(event: unknown): RealtimeCloseInfo {
@@ -587,7 +597,11 @@ export class RealtimeConnection implements AsyncIterable<RealtimeServerEvent> {
 
   #handleSocketError(rawEvent: unknown): void {
     if (this.#isClosed) return;
-    const error = connectionErrorFromEvent(rawEvent, this.#clientRequestId);
+    const error = connectionErrorFromEvent(
+      rawEvent,
+      this.#clientRequestId,
+      DEFAULT_TRANSPORT_ERROR_MESSAGE,
+    );
     this.#pushToIterator({ kind: "error", error });
     const caught = invokeListeners(this.#errorListeners, error);
     if (caught) throw caught.error;
@@ -734,7 +748,7 @@ async function openWebSocket(init: OpenWebSocketInit): Promise<RealtimeConnectio
       settled = true;
       cleanup();
       safeClose(ws);
-      reject(connectionErrorFromEvent(event, clientRequestId));
+      reject(connectionErrorFromEvent(event, clientRequestId, DEFAULT_CONNECT_ERROR_MESSAGE));
     };
 
     const onClose = (event: unknown) => {

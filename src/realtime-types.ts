@@ -58,6 +58,12 @@ export type RealtimeAudioConfig = {
 export type RealtimeTurnDetection = {
   /** `"server_vad"` for automatic detection, or `null` for manual turns. */
   type?: "server_vad" | null;
+  /** Activation threshold for server VAD. */
+  threshold?: number;
+  /** Audio padding in milliseconds included before detected speech. */
+  prefix_padding_ms?: number;
+  /** Silence duration in milliseconds used to detect the end of speech. */
+  silence_duration_ms?: number;
   /** Re-engage the user if no speech is detected for this many milliseconds after a response ends. */
   idle_timeout_ms?: number | null;
 };
@@ -182,6 +188,26 @@ export type RealtimeSessionConfig = {
   replace?: Record<string, string> | null;
 };
 
+/** Input audio settings returned on `session.created` and `session.updated`. */
+export type RealtimeSessionAudioInput = RealtimeAudioInputConfig & {
+  /** Turn detection settings active for input audio. */
+  turn_detection?: RealtimeTurnDetection | null;
+};
+
+/** Output audio settings returned on `session.created` and `session.updated`. */
+export type RealtimeSessionAudioOutput = RealtimeAudioOutputConfig & {
+  /** Voice ID active for output audio. */
+  voice?: VoiceId;
+};
+
+/** Audio settings returned on `session.created` and `session.updated`. */
+export type RealtimeSessionAudio = {
+  /** Active input audio settings. */
+  input?: RealtimeSessionAudioInput;
+  /** Active output audio settings. */
+  output?: RealtimeSessionAudioOutput;
+};
+
 /** Session object returned in `session.created` and `session.updated`. */
 export type RealtimeSession = {
   id?: string;
@@ -193,6 +219,8 @@ export type RealtimeSession = {
   voice?: VoiceId;
   modalities?: Array<RealtimeModality>;
   turn_detection?: RealtimeTurnDetection | null;
+  /** Active input and output audio settings for the session. */
+  audio?: RealtimeSessionAudio;
   tools?: Array<RealtimeTool>;
   replace?: Record<string, string> | null;
 };
@@ -316,10 +344,20 @@ export type RealtimeUsage = {
   total_tokens: number;
 };
 
+/** Audio duration usage reported on `response.done`. */
+export type RealtimeAudioUsage = {
+  /** Billable audio duration for the response, in seconds. */
+  billable_audio_seconds?: number;
+  /** Assistant output audio duration for the response, in seconds. */
+  output_audio_seconds?: number;
+};
+
 export type RealtimeResponse = {
   id: string;
   object?: "realtime.response";
   status: RealtimeResponseStatus;
+  /** Additional details about the response status, when available. */
+  status_details?: Record<string, unknown> | null;
   output?: Array<RealtimeResponseOutputItem>;
   usage?: RealtimeUsage;
   metadata?: Record<string, string> | null;
@@ -616,6 +654,8 @@ export type RealtimeResponseOutputAudioDeltaEvent = {
   content_index?: number;
   /** Base64-encoded audio chunk. */
   delta: string;
+  /** Duration of this audio chunk in milliseconds. */
+  audio_duration_ms?: number;
 };
 
 /** Alias of `response.output_audio.delta` carrying a base64-encoded audio chunk. */
@@ -628,6 +668,8 @@ export type RealtimeResponseAudioDeltaEvent = {
   content_index?: number;
   /** Base64-encoded audio chunk. */
   delta: string;
+  /** Duration of this audio chunk in milliseconds. */
+  audio_duration_ms?: number;
 };
 
 export type RealtimeResponseOutputAudioDoneEvent = {
@@ -745,9 +787,21 @@ export type RealtimeMcpCallFailedEvent = {
 export type RealtimeResponseDoneEvent = {
   type: "response.done";
   event_id?: string;
+  /** Identifier of the completed response. */
+  response_id?: string;
   response: Omit<RealtimeResponse, "status" | "output"> & {
     status: "completed" | "cancelled" | "incomplete";
   };
+  /** Audio duration usage for the completed response. */
+  usage?: RealtimeAudioUsage;
+};
+
+/** Periodic keepalive event sent by the server. */
+export type RealtimePingEvent = {
+  type: "ping";
+  event_id?: string;
+  /** Server timestamp when the ping was emitted. */
+  timestamp?: number;
 };
 
 export type RealtimeErrorEvent = {
@@ -801,6 +855,7 @@ export type RealtimeServerEvent =
   | RealtimeMcpCallCompletedEvent
   | RealtimeMcpCallFailedEvent
   | RealtimeResponseDoneEvent
+  | RealtimePingEvent
   | RealtimeErrorEvent;
 
 /** A server event whose `type` is not recognized by this SDK version. Delivered as-is from the server. */

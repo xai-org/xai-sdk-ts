@@ -2,6 +2,7 @@ import type { KnownRealtimeServerEventType } from "../src/realtime.js";
 import type {
   ConnectRealtimeOptions,
   Grok,
+  RealtimeAudioUsage,
   RealtimeClientEvent,
   RealtimeClientEventOf,
   RealtimeCloseInfo,
@@ -9,6 +10,8 @@ import type {
   RealtimeConnection,
   RealtimeConversationItemCreatedEvent,
   RealtimeFunctionCallArgumentsDoneEvent,
+  RealtimePingEvent,
+  RealtimeResponse,
   RealtimeResponseAudioDeltaEvent,
   RealtimeResponseCreatedEvent,
   RealtimeResponseDoneEvent,
@@ -17,12 +20,17 @@ import type {
   RealtimeServerEvent,
   RealtimeServerEventOf,
   RealtimeSession,
+  RealtimeSessionAudio,
+  RealtimeSessionAudioInput,
+  RealtimeSessionAudioOutput,
   RealtimeSessionConfig,
   RealtimeTool,
+  RealtimeTurnDetection,
   RealtimeUnknownServerEvent,
 } from "../src/index.js";
 
 type Assert<T extends true> = T;
+type IsOptional<T, K extends keyof T> = {} extends Pick<T, K> ? true : false;
 type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 
@@ -33,6 +41,7 @@ export type AllKnownServerEventsRegistered = Assert<
 export type LookupResponseDone = Assert<
   Equals<RealtimeServerEventOf<"response.done">, RealtimeResponseDoneEvent>
 >;
+export type LookupPing = Assert<Equals<RealtimeServerEventOf<"ping">, RealtimePingEvent>>;
 export type LookupAudioDelta = Assert<
   Equals<
     RealtimeServerEventOf<"response.output_audio.delta">,
@@ -86,7 +95,9 @@ export function narrowServerEvent(event: RealtimeServerEvent): string {
     case "response.function_call_arguments.done":
       return `${event.name}:${event.call_id}:${event.arguments}`;
     case "response.done":
-      return `${event.response.status}:${event.response.usage?.total_tokens ?? 0}`;
+      return `${event.response_id ?? ""}:${event.response.status}:${event.usage?.billable_audio_seconds ?? 0}:${event.response.usage?.total_tokens ?? 0}`;
+    case "ping":
+      return `${event.event_id ?? ""}:${event.timestamp ?? 0}`;
     case "error":
       return `${event.error.code ?? ""}:${event.error.message}`;
     default:
@@ -106,8 +117,18 @@ export function typedListeners(conn: RealtimeConnection): Array<() => void> {
     conn.on("session.created", (e) => void e.session.model),
     conn.on("conversation.created", (e) => void e.conversation.id),
     conn.on("conversation.item.created", (e) => void e.item.id),
-    conn.on("response.output_audio.delta", (e) => void e.delta.length),
-    conn.on("response.audio.delta", (e) => void e.delta.length),
+    conn.on("response.output_audio.delta", (e) => {
+      void e.delta.length;
+      void e.audio_duration_ms;
+    }),
+    conn.on("response.audio.delta", (e) => {
+      void e.delta.length;
+      void e.audio_duration_ms;
+    }),
+    conn.on("ping", (e) => {
+      void e.event_id;
+      void e.timestamp;
+    }),
     conn.on("response.function_call_arguments.done", (e) => {
       void e.name;
       void e.call_id;
@@ -265,6 +286,124 @@ export function checkSchemaConstraints(
   void done.response.output;
   // @ts-expect-error resumption is not documented on session.created / session.updated
   void session.resumption;
-  // @ts-expect-error audio is not documented on session.created / session.updated
-  void session.audio;
+
+  void session.audio?.input?.turn_detection?.threshold;
+  void session.audio?.input?.turn_detection?.prefix_padding_ms;
+  void session.audio?.input?.turn_detection?.silence_duration_ms;
+  void session.audio?.output?.voice;
+  void created.response.status_details;
+  void done.response.status_details;
+  void done.response_id;
+  void done.usage?.billable_audio_seconds;
+  void done.usage?.output_audio_seconds;
 }
+
+export type LiveOptionalFields = [
+  Assert<IsOptional<RealtimePingEvent, "event_id">>,
+  Assert<IsOptional<RealtimePingEvent, "timestamp">>,
+  Assert<IsOptional<RealtimeSession, "audio">>,
+  Assert<IsOptional<RealtimeSessionAudio, "input">>,
+  Assert<IsOptional<RealtimeSessionAudio, "output">>,
+  Assert<IsOptional<RealtimeSessionAudioInput, "turn_detection">>,
+  Assert<IsOptional<RealtimeSessionAudioOutput, "voice">>,
+  Assert<IsOptional<RealtimeTurnDetection, "threshold">>,
+  Assert<IsOptional<RealtimeTurnDetection, "prefix_padding_ms">>,
+  Assert<IsOptional<RealtimeTurnDetection, "silence_duration_ms">>,
+  Assert<IsOptional<RealtimeResponse, "status_details">>,
+  Assert<IsOptional<RealtimeResponseDoneEvent, "response_id">>,
+  Assert<IsOptional<RealtimeResponseDoneEvent, "usage">>,
+  Assert<IsOptional<RealtimeAudioUsage, "billable_audio_seconds">>,
+  Assert<IsOptional<RealtimeAudioUsage, "output_audio_seconds">>,
+  Assert<IsOptional<RealtimeResponseOutputAudioDeltaEvent, "audio_duration_ms">>,
+  Assert<IsOptional<RealtimeResponseAudioDeltaEvent, "audio_duration_ms">>,
+];
+
+export const liveSessionSample: RealtimeSession = {
+  id: "sess_1",
+  type: "realtime",
+  object: "realtime.session",
+  model: "grok-voice-latest",
+  turn_detection: {
+    type: "server_vad",
+    threshold: 0.5,
+    prefix_padding_ms: 300,
+    silence_duration_ms: 500,
+  },
+  audio: {
+    input: {
+      format: { type: "audio/pcm" },
+      transport: "json",
+      turn_detection: {
+        type: "server_vad",
+        threshold: 0.5,
+        prefix_padding_ms: 300,
+        silence_duration_ms: 500,
+      },
+    },
+    output: {
+      format: { type: "audio/pcm" },
+      transport: "json",
+      voice: "eve",
+    },
+  },
+};
+
+export const liveSessionConfigWithVad: RealtimeSessionConfig = {
+  turn_detection: {
+    type: "server_vad",
+    threshold: 0.5,
+    prefix_padding_ms: 300,
+    silence_duration_ms: 500,
+    idle_timeout_ms: 5000,
+  },
+};
+
+export const liveAudioUsageSample: RealtimeAudioUsage = {
+  billable_audio_seconds: 2.5,
+  output_audio_seconds: 1.8,
+};
+
+export const liveResponseDoneSample: RealtimeResponseDoneEvent = {
+  type: "response.done",
+  event_id: "evt_done",
+  response_id: "resp_1",
+  response: {
+    id: "resp_1",
+    status: "completed",
+    status_details: { reason: "end_of_turn" },
+  },
+  usage: liveAudioUsageSample,
+};
+
+export const liveResponseCreatedSample: RealtimeResponseCreatedEvent = {
+  type: "response.created",
+  event_id: "evt_created",
+  response: {
+    id: "resp_1",
+    status: "in_progress",
+    status_details: null,
+  },
+};
+
+export const liveAudioDeltaSamples = [
+  {
+    type: "response.output_audio.delta",
+    response_id: "resp_1",
+    item_id: "item_1",
+    delta: "AAAA",
+    audio_duration_ms: 40,
+  },
+  {
+    type: "response.audio.delta",
+    response_id: "resp_1",
+    item_id: "item_1",
+    delta: "AAAA",
+    audio_duration_ms: 40,
+  },
+] satisfies Array<RealtimeResponseOutputAudioDeltaEvent | RealtimeResponseAudioDeltaEvent>;
+
+export const livePingSample: RealtimePingEvent = {
+  type: "ping",
+  event_id: "evt_ping",
+  timestamp: 1_700_000_000,
+};
