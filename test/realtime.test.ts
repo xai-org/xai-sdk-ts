@@ -316,7 +316,7 @@ describe("connectRealtime (ephemeral client secret auth)", () => {
   it("authenticates via xai-client-secret subprotocol in browsers without an API key", async () => {
     await withGlobalAsync("window", { document: {} }, async () => {
       const conn = await connectRealtime({
-        clientSecret: "ephemeral-secret-123",
+        clientSecret: "test-placeholder",
         model: "grok-voice-latest",
         conversation_id: "conv_1",
         reasoning: { effort: "none" },
@@ -327,7 +327,7 @@ describe("connectRealtime (ephemeral client secret auth)", () => {
       expect(ws.url).toBe(
         "wss://api.x.ai/v1/realtime?model=grok-voice-latest&conversation_id=conv_1&reasoning.effort=none",
       );
-      expect(ws.init).toEqual(["xai-client-secret.ephemeral-secret-123"]);
+      expect(ws.init).toEqual(["xai-client-secret.test-placeholder"]);
       expect(conn.isOpen).toBe(true);
     });
   });
@@ -369,11 +369,11 @@ describe("connectRealtime (ephemeral client secret auth)", () => {
 
   it("trims whitespace around clientSecret and rejects invalid subprotocol tokens without echoing them", async () => {
     const conn = await connectRealtime({
-      clientSecret: "  ephemeral-secret_123.abc  ",
+      clientSecret: "  test_placeholder.value  ",
       WebSocket: MockWS,
     });
     expect(MockWebSocket.instances[0]?.init).toEqual([
-      "xai-client-secret.ephemeral-secret_123.abc",
+      "xai-client-secret.test_placeholder.value",
     ]);
     conn.close();
     await conn.closed;
