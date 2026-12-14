@@ -4,6 +4,14 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+### Added
+
+- `RealtimeAudioFormat.ptime_ms` (`10` or `20`) sets the output packet duration in milliseconds for `audio/opus` output. The server default is `10`.
+
+### Fixed
+
+- Calling an unsubscribe function returned by `RealtimeConnection.on()` a second time no longer removes listeners that were added for the same event type after the first call ([#65](https://github.com/xai-org/xai-sdk-ts/issues/65)).
+
 ## [0.2.14] - 2026-12-10
 
 ### Added

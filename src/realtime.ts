@@ -395,7 +395,8 @@ export class RealtimeConnection implements AsyncIterable<RealtimeServerEvent> {
     set.add(fn);
     return () => {
       set.delete(fn);
-      if (set.size === 0) this.#eventListeners.delete(type);
+      // A later on() may have replaced an emptied set; only remove the entry this closure owns.
+      if (set.size === 0 && this.#eventListeners.get(type) === set) this.#eventListeners.delete(type);
     };
   }
 

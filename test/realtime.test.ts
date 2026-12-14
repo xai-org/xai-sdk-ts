@@ -652,6 +652,31 @@ describe("RealtimeConnection messaging, events, and iteration", () => {
     offErr();
   });
 
+  it("keeps newer listeners when an unsubscribe function is called again (#65)", async () => {
+    const conn = await connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
+    const ws = MockWebSocket.instances[0]!;
+
+    const seen: Array<string> = [];
+    const offFirst = conn.on("input_audio_buffer.cleared", () => seen.push("first"));
+    offFirst();
+    conn.on("input_audio_buffer.cleared", () => seen.push("second"));
+    conn.on("input_audio_buffer.cleared", () => seen.push("third"));
+    offFirst();
+
+    ws.emitJson({ type: "input_audio_buffer.cleared", event_id: "e1" });
+    expect(seen).toEqual(["second", "third"]);
+
+    const audioSeen: Array<string> = [];
+    const offAudioFirst = conn.onAudio(() => audioSeen.push("first"));
+    offAudioFirst();
+    conn.onAudio(() => audioSeen.push("second"));
+    conn.onAudio(() => audioSeen.push("third"));
+    offAudioFirst();
+
+    ws.emitMessage(new Uint8Array([1]));
+    expect(audioSeen).toEqual(["second", "third"]);
+  });
+
   it("delivers binary audio frames to onAudio() from ArrayBuffer, ArrayBufferView, and Blob", async () => {
     const conn = await connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
     const ws = MockWebSocket.instances[0]!;
