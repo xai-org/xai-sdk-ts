@@ -174,7 +174,7 @@ export async function connectAndIterate(client: Grok): Promise<RealtimeCloseInfo
       resumption: { enabled: true },
       audio: {
         input: { format: { type: "audio/pcm", rate: 24000 }, transport: "binary" },
-        output: { format: { type: "audio/opus" }, transport: "binary", speed: 1.0 },
+        output: { format: { type: "audio/opus", ptime_ms: 20 }, transport: "binary", speed: 1.0 },
       },
     },
   });

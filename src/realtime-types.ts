@@ -24,6 +24,8 @@ export type RealtimeAudioFormat = {
   type?: RealtimeAudioFormatType;
   /** Sample rate in Hz (PCM only). Defaults to 24000. */
   rate?: RealtimePcmSampleRate;
+  /** Output packet duration in milliseconds (`audio/opus` output only). Defaults to 10. */
+  ptime_ms?: 10 | 20;
 };
 
 export type RealtimeInputAudioTranscription = {
