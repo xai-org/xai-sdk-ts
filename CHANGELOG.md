@@ -4,6 +4,10 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+### Changed
+
+- `@xai-official/sdk` no longer receives new releases. Its last version is 0.2.14, and it is deprecated on npm as "Renamed to @grok/sdk". Install `@grok/sdk` and import from `@grok/sdk` and `@grok/sdk/tools` instead. The Release workflow now publishes only `@grok/sdk`.
+
 ## [0.2.15] - 2026-12-14
 
 ### Added

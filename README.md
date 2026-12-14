@@ -41,13 +41,7 @@ npm install @grok/sdk
 pnpm add @grok/sdk
 ```
 
-Every release is also published as `@xai-official/sdk`, a mirror of `@grok/sdk` with the same build and version, so you can install either name:
-
-```bash
-npm install @xai-official/sdk
-```
-
-If you install `@xai-official/sdk`, import from `@xai-official/sdk` and `@xai-official/sdk/tools` wherever the examples below use `@grok/sdk`.
+`@xai-official/sdk` is deprecated in favor of `@grok/sdk` and no longer gets new versions. Its last version is 0.2.14. To upgrade, install `@grok/sdk` and change your imports from `@xai-official/sdk` and `@xai-official/sdk/tools` to `@grok/sdk` and `@grok/sdk/tools`.
 
 ## Quickstart
 

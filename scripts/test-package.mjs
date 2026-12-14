@@ -6,7 +6,6 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { MIRROR_PACKAGE_NAME, renameTarball } from "./rename-artifact.mjs";
 
 const ROOT = path.join(fileURLToPath(new URL("..", import.meta.url)));
 const TEMP = await mkdtemp(path.join(os.tmpdir(), "xai-sdk-package-"));
@@ -240,11 +239,7 @@ try {
 
   const tarball = path.join(TEMP, report.filename);
   await smoke(tarball, PACKAGE.name, path.join(TEMP, "primary"));
-
-  // Every release also publishes this build as MIRROR_PACKAGE_NAME (see release.yml).
-  const mirror = await renameTarball(tarball, MIRROR_PACKAGE_NAME, path.join(TEMP, "mirror-pack"));
-  await smoke(mirror.path, MIRROR_PACKAGE_NAME, path.join(TEMP, "mirror"));
-  console.log(`Package smoke passed: ${report.filename} and ${mirror.filename} (${paths.length} files)`);
+  console.log(`Package smoke passed: ${report.filename} (${paths.length} files)`);
 } finally {
   await rm(TEMP, { recursive: true, force: true });
 }
