@@ -4,6 +4,8 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-12-14
+
 ### Added
 
 - `RealtimeAudioFormat.ptime_ms` (`10` or `20`) sets the output packet duration in milliseconds for `audio/opus` output. The server default is `10`.
