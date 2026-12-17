@@ -597,6 +597,93 @@ describe("RealtimeConnection messaging, events, and iteration", () => {
     ]);
   });
 
+  it("recognizes SIP output_audio_buffer server events and delivers them to typed listeners and iteration", async () => {
+    expect(isKnownRealtimeServerEventType("output_audio_buffer.started")).toBe(true);
+    expect(isKnownRealtimeServerEventType("output_audio_buffer.stopped")).toBe(true);
+    expect(isKnownRealtimeServerEventType("output_audio_buffer.cleared")).toBe(true);
+
+    const conn = await connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
+    const ws = MockWebSocket.instances[0]!;
+
+    const started: Array<{ event_id?: string; response_id: string }> = [];
+    const stopped: Array<{ event_id?: string; response_id: string }> = [];
+    const cleared: Array<{ event_id?: string; response_id: string }> = [];
+    const allTypes: Array<string> = [];
+
+    const offStarted = conn.on("output_audio_buffer.started", (event) => {
+      started.push({ event_id: event.event_id, response_id: event.response_id });
+    });
+    const offStopped = conn.on("output_audio_buffer.stopped", (event) => {
+      stopped.push({ event_id: event.event_id, response_id: event.response_id });
+    });
+    const offCleared = conn.on("output_audio_buffer.cleared", (event) => {
+      cleared.push({ event_id: event.event_id, response_id: event.response_id });
+    });
+    const offAll = conn.on("*", (event) => {
+      allTypes.push(event.type);
+    });
+
+    ws.emitJson({
+      event_id: "event_buf01",
+      type: "output_audio_buffer.started",
+      response_id: "resp_001",
+    });
+    ws.emitJson({
+      event_id: "event_buf02",
+      type: "output_audio_buffer.stopped",
+      response_id: "resp_001",
+    });
+    ws.emitJson({
+      type: "output_audio_buffer.cleared",
+      response_id: "resp_002",
+    });
+
+    offStarted();
+    offStopped();
+    offCleared();
+    offAll();
+
+    ws.emitJson({
+      event_id: "event_buf04",
+      type: "output_audio_buffer.started",
+      response_id: "resp_003",
+    });
+    ws.emitClose(1000, "done", true);
+
+    const iterated: Array<RealtimeServerEvent> = [];
+    for await (const event of conn) iterated.push(event);
+
+    expect(started).toEqual([{ event_id: "event_buf01", response_id: "resp_001" }]);
+    expect(stopped).toEqual([{ event_id: "event_buf02", response_id: "resp_001" }]);
+    expect(cleared).toEqual([{ event_id: undefined, response_id: "resp_002" }]);
+    expect(allTypes).toEqual([
+      "output_audio_buffer.started",
+      "output_audio_buffer.stopped",
+      "output_audio_buffer.cleared",
+    ]);
+    expect(iterated).toEqual([
+      {
+        event_id: "event_buf01",
+        type: "output_audio_buffer.started",
+        response_id: "resp_001",
+      },
+      {
+        event_id: "event_buf02",
+        type: "output_audio_buffer.stopped",
+        response_id: "resp_001",
+      },
+      {
+        type: "output_audio_buffer.cleared",
+        response_id: "resp_002",
+      },
+      {
+        event_id: "event_buf04",
+        type: "output_audio_buffer.started",
+        response_id: "resp_003",
+      },
+    ]);
+  });
+
   it("isolates listener exceptions and clears listeners on close", async () => {
     const conn = await connectRealtime({ clientSecret: "sec", WebSocket: MockWS });
     const ws = MockWebSocket.instances[0]!;
