@@ -7,6 +7,7 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 ### Changed
 
 - `@xai-official/sdk` no longer receives new releases. Its last version is 0.2.14, and it is deprecated on npm as "Renamed to @grok/sdk". Install `@grok/sdk` and import from `@grok/sdk` and `@grok/sdk/tools` instead. The Release workflow now publishes only `@grok/sdk`.
+- Updated the API types to the current OpenAPI spec: `type` on a compaction item (`CompactionOutputItem`) is now the literal `"compaction"` instead of `string`. This is a TypeScript-only change. Passing `compacted.output` back unchanged type-checks as before. Callers who build a compaction item themselves with `type` typed as a plain `string` (such as in an un-annotated variable or with a custom interface loaded from storage) get a compile error until `type` is the literal `"compaction"`, for example with `as const` or `satisfies`. The spec also adds an `InputAudio` schema that no endpoint uses yet, so it changes no request or response type.
 
 ## [0.2.15] - 2026-12-14
 
