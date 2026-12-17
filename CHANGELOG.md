@@ -4,6 +4,8 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-12-17
+
 ### Added
 
 - SIP-only Realtime server events `output_audio_buffer.started` (`RealtimeOutputAudioBufferStartedEvent`), `output_audio_buffer.stopped` (`RealtimeOutputAudioBufferStoppedEvent`), and `output_audio_buffer.cleared` (`RealtimeOutputAudioBufferClearedEvent`) on `RealtimeServerEvent` and `RealtimeConnection.on()`.
