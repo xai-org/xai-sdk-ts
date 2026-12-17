@@ -59,9 +59,16 @@ minimumReleaseAgeExclude:
 # minimatch <11.0.1 has a moderate ReDoS advisory. It is only reached through
 # openapi-typescript > @redocly/openapi-core. Drop this once that package
 # requires a patched release itself.
+# vite >=7.0.0 <7.3.8 is affected by GHSA-p4f5-76q4-ffq7. It is only reached as
+# a dev-only auto-installed peer of vitest (which declares ^6 || ^7 || ^8), so
+# updates kept the locked 7.3.7 peer suffix. pnpm rewrites vitest's vite peer
+# range to 7.3.8 in the lockfile, so this override must be removed by hand once
+# it is no longer needed, for example when moving to a patched vite 8 (>=8.3.7)
+# or refreshing the locked peer version.
 overrides:
   'js-yaml@<4.3.2': '4.3.2'
   'minimatch@<11.0.10': '11.0.10'
+  'vite@<7.3.8': '7.3.8'
 
 trustPolicy: no-downgrade
 # This integrity-locked legacy release predates stronger publisher metadata.
