@@ -4,6 +4,10 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+### Added
+
+- SIP-only Realtime server events `output_audio_buffer.started` (`RealtimeOutputAudioBufferStartedEvent`), `output_audio_buffer.stopped` (`RealtimeOutputAudioBufferStoppedEvent`), and `output_audio_buffer.cleared` (`RealtimeOutputAudioBufferClearedEvent`) on `RealtimeServerEvent` and `RealtimeConnection.on()`.
+
 ### Changed
 
 - `@xai-official/sdk` no longer receives new releases. Its last version is 0.2.14, and it is deprecated on npm as "Renamed to @grok/sdk". Install `@grok/sdk` and import from `@grok/sdk` and `@grok/sdk/tools` instead. The Release workflow now publishes only `@grok/sdk`.

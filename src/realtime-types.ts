@@ -683,6 +683,36 @@ export type RealtimeResponseOutputAudioDoneEvent = {
   content_index?: number;
 };
 
+/**
+ * Assistant audio started playing to the caller. Only sent on SIP calls, not on direct WebSocket connections.
+ * A response that starts while audio is still playing does not send another `output_audio_buffer.started`.
+ */
+export type RealtimeOutputAudioBufferStartedEvent = {
+  type: "output_audio_buffer.started";
+  event_id?: string;
+  /** ID of the response. */
+  response_id: string;
+};
+
+/** Assistant audio finished playing to the caller. Only sent on SIP calls, not on direct WebSocket connections. */
+export type RealtimeOutputAudioBufferStoppedEvent = {
+  type: "output_audio_buffer.stopped";
+  event_id?: string;
+  /** ID of the last response that played. */
+  response_id: string;
+};
+
+/**
+ * Assistant audio still playing to the caller was cut off, for example by a barge-in or `response.cancel`.
+ * Only sent on SIP calls, not on direct WebSocket connections.
+ */
+export type RealtimeOutputAudioBufferClearedEvent = {
+  type: "output_audio_buffer.cleared";
+  event_id?: string;
+  /** ID of the response that was cut off. */
+  response_id: string;
+};
+
 export type RealtimeResponseTextDeltaEvent = {
   type: "response.text.delta";
   event_id?: string;
@@ -844,6 +874,9 @@ export type RealtimeServerEvent =
   | RealtimeResponseOutputAudioDeltaEvent
   | RealtimeResponseAudioDeltaEvent
   | RealtimeResponseOutputAudioDoneEvent
+  | RealtimeOutputAudioBufferStartedEvent
+  | RealtimeOutputAudioBufferStoppedEvent
+  | RealtimeOutputAudioBufferClearedEvent
   | RealtimeResponseTextDeltaEvent
   | RealtimeResponseOutputTextDeltaEvent
   | RealtimeFunctionCallArgumentsDeltaEvent

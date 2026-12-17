@@ -10,6 +10,9 @@ import type {
   RealtimeConnection,
   RealtimeConversationItemCreatedEvent,
   RealtimeFunctionCallArgumentsDoneEvent,
+  RealtimeOutputAudioBufferClearedEvent,
+  RealtimeOutputAudioBufferStartedEvent,
+  RealtimeOutputAudioBufferStoppedEvent,
   RealtimePingEvent,
   RealtimeResponse,
   RealtimeResponseAudioDeltaEvent,
@@ -42,6 +45,24 @@ export type LookupResponseDone = Assert<
   Equals<RealtimeServerEventOf<"response.done">, RealtimeResponseDoneEvent>
 >;
 export type LookupPing = Assert<Equals<RealtimeServerEventOf<"ping">, RealtimePingEvent>>;
+export type LookupOutputAudioBufferStarted = Assert<
+  Equals<
+    RealtimeServerEventOf<"output_audio_buffer.started">,
+    RealtimeOutputAudioBufferStartedEvent
+  >
+>;
+export type LookupOutputAudioBufferStopped = Assert<
+  Equals<
+    RealtimeServerEventOf<"output_audio_buffer.stopped">,
+    RealtimeOutputAudioBufferStoppedEvent
+  >
+>;
+export type LookupOutputAudioBufferCleared = Assert<
+  Equals<
+    RealtimeServerEventOf<"output_audio_buffer.cleared">,
+    RealtimeOutputAudioBufferClearedEvent
+  >
+>;
 export type LookupAudioDelta = Assert<
   Equals<
     RealtimeServerEventOf<"response.output_audio.delta">,
@@ -92,6 +113,10 @@ export function narrowServerEvent(event: RealtimeServerEvent): string {
     case "response.output_audio.delta":
     case "response.audio.delta":
       return event.delta;
+    case "output_audio_buffer.started":
+    case "output_audio_buffer.stopped":
+    case "output_audio_buffer.cleared":
+      return `${event.event_id ?? ""}:${event.response_id}`;
     case "response.function_call_arguments.done":
       return `${event.name}:${event.call_id}:${event.arguments}`;
     case "response.done":
@@ -124,6 +149,18 @@ export function typedListeners(conn: RealtimeConnection): Array<() => void> {
     conn.on("response.audio.delta", (e) => {
       void e.delta.length;
       void e.audio_duration_ms;
+    }),
+    conn.on("output_audio_buffer.started", (e) => {
+      void e.event_id;
+      void e.response_id.length;
+    }),
+    conn.on("output_audio_buffer.stopped", (e) => {
+      void e.event_id;
+      void e.response_id.length;
+    }),
+    conn.on("output_audio_buffer.cleared", (e) => {
+      void e.event_id;
+      void e.response_id.length;
     }),
     conn.on("ping", (e) => {
       void e.event_id;
@@ -407,3 +444,30 @@ export const livePingSample: RealtimePingEvent = {
   event_id: "evt_ping",
   timestamp: 1_700_000_000,
 };
+
+export type OutputAudioBufferOptionalFields = [
+  Assert<IsOptional<RealtimeOutputAudioBufferStartedEvent, "event_id">>,
+  Assert<IsOptional<RealtimeOutputAudioBufferStoppedEvent, "event_id">>,
+  Assert<IsOptional<RealtimeOutputAudioBufferClearedEvent, "event_id">>,
+];
+
+export const outputAudioBufferSamples = [
+  {
+    type: "output_audio_buffer.started",
+    event_id: "event_buf01",
+    response_id: "resp_001",
+  },
+  {
+    type: "output_audio_buffer.stopped",
+    event_id: "event_buf02",
+    response_id: "resp_001",
+  },
+  {
+    type: "output_audio_buffer.cleared",
+    response_id: "resp_001",
+  },
+] satisfies Array<
+  | RealtimeOutputAudioBufferStartedEvent
+  | RealtimeOutputAudioBufferStoppedEvent
+  | RealtimeOutputAudioBufferClearedEvent
+>;
