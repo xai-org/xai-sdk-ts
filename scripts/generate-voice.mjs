@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(fileURLToPath(new URL("..", import.meta.url)));
 const OUT = path.join(ROOT, "src/generated/voice.ts");
-const DOCS = "https://docs.x.ai/developers";
+const DOCS = "https://docs.grok.com/developers";
 const SOURCES = {
   reference: `${DOCS}/rest-api-reference/inference/voice.md`,
   textToSpeech: `${DOCS}/model-capabilities/audio/text-to-speech`,

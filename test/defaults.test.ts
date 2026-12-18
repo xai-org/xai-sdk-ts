@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_BASE_URL } from "../src/constants.js";
 import { SpaceXSI } from "../src/index.js";
+import { buildRealtimeURL } from "../src/realtime.js";
 import { completedResponse, jsonResponse, mockFetch } from "./helpers.js";
+
+describe("default base URL", () => {
+  it("defaults to https://api.grok.com/v1 and derives the realtime WebSocket URL from it", () => {
+    expect(DEFAULT_BASE_URL).toBe("https://api.grok.com/v1");
+    expect(new SpaceXSI({ apiKey: "test-key" }).baseURL).toBe("https://api.grok.com/v1");
+    expect(buildRealtimeURL(DEFAULT_BASE_URL)).toBe("wss://api.grok.com/v1/realtime");
+  });
+
+  it("keeps explicit baseURL values such as https://api.x.ai/v1 working", () => {
+    const client = new SpaceXSI({ apiKey: "test-key", baseURL: "https://api.x.ai/v1" });
+    expect(client.baseURL).toBe("https://api.x.ai/v1");
+    expect(buildRealtimeURL(client.baseURL)).toBe("wss://api.x.ai/v1/realtime");
+  });
+});
 
 describe("store/include defaults", () => {
   it("defaults store to false and include to encrypted reasoning", async () => {

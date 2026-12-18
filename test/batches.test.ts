@@ -60,8 +60,8 @@ describe("batches", () => {
     await c.batches.create({ name: "sentiment_analysis", input_file_id: "file-abc123" });
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "POST https://api.x.ai/v1/batches",
-      "POST https://api.x.ai/v1/batches",
+      "POST https://api.grok.com/v1/batches",
+      "POST https://api.grok.com/v1/batches",
     ]);
     expect(await jsonBody(captured.requests[0])).toEqual({ name: "My New Batch" });
     expect(await jsonBody(captured.requests[1])).toEqual({
@@ -88,9 +88,9 @@ describe("batches", () => {
     await c.batches.cancel("team/batch:1");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      `GET https://api.x.ai/v1/batches/${batch.batch_id}`,
-      `POST https://api.x.ai/v1/batches/${batch.batch_id}:cancel`,
-      "POST https://api.x.ai/v1/batches/team%2Fbatch%3A1:cancel",
+      `GET https://api.grok.com/v1/batches/${batch.batch_id}`,
+      `POST https://api.grok.com/v1/batches/${batch.batch_id}:cancel`,
+      "POST https://api.grok.com/v1/batches/team%2Fbatch%3A1:cancel",
     ]);
     expect(captured.requests[1]?.body).toBeNull();
     expect(got.state).toEqual(batch.state);
@@ -107,8 +107,8 @@ describe("batches", () => {
     await c.batches.list();
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/batches?limit=20&pagination_token=page_1",
-      "GET https://api.x.ai/v1/batches",
+      "GET https://api.grok.com/v1/batches?limit=20&pagination_token=page_1",
+      "GET https://api.grok.com/v1/batches",
     ]);
     expect(page.batches).toEqual([batch]);
     expect(page.pagination_token).toBe("page_2");
@@ -132,8 +132,8 @@ describe("batches", () => {
     await c.batches.results(batch.batch_id);
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/batches/team%2Fbatch/results?limit=100&pagination_token=page_2",
-      `GET https://api.x.ai/v1/batches/${batch.batch_id}/results`,
+      "GET https://api.grok.com/v1/batches/team%2Fbatch/results?limit=100&pagination_token=page_2",
+      `GET https://api.grok.com/v1/batches/${batch.batch_id}/results`,
     ]);
     expect(page.results).toEqual(results);
     expect(page.pagination_token).toBeNull();
@@ -155,7 +155,7 @@ describe("batches.wait", () => {
     const res = await pending;
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual(
-      Array(3).fill(`GET https://api.x.ai/v1/batches/${batch.batch_id}`),
+      Array(3).fill(`GET https://api.grok.com/v1/batches/${batch.batch_id}`),
     );
     expect(res.state).toEqual(withPending(0).state);
     expect(res.http.requestId).toBe("req_test");
@@ -296,7 +296,7 @@ describe("batches.requests", () => {
     const request = captured.requests[0];
     expect(captured.requests).toHaveLength(1);
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe(`https://api.x.ai/v1/batches/${batch.batch_id}/requests`);
+    expect(request?.url).toBe(`https://api.grok.com/v1/batches/${batch.batch_id}/requests`);
     expect(request?.headers.get("content-type")).toBe("application/json");
     expect(await jsonBody(request)).toEqual({ batch_requests: batchRequests });
     expect(res.http.status).toBe(200);
@@ -381,8 +381,8 @@ describe("batches.requests", () => {
     await c.batches.requests.list(batch.batch_id);
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/batches/team%2Fbatch/requests?limit=50&pagination_token=page_1",
-      `GET https://api.x.ai/v1/batches/${batch.batch_id}/requests`,
+      "GET https://api.grok.com/v1/batches/team%2Fbatch/requests?limit=50&pagination_token=page_1",
+      `GET https://api.grok.com/v1/batches/${batch.batch_id}/requests`,
     ]);
     expect(page.batch_request_metadata).toEqual([metadata]);
     expect(page.pagination_token).toBe("page_2");

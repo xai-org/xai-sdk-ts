@@ -399,7 +399,7 @@ export type TranscriptionParams = {
    * `routing_number` to redact those too. The request fails with a 503 instead of returning an
    * unredacted transcript when redaction cannot run.
    *
-   * The streaming endpoint at `wss://api.x.ai/v1/stt` takes the same values as repeated `redact`
+   * The streaming endpoint at `wss://api.grok.com/v1/stt` takes the same values as repeated `redact`
    * query parameters, and sends no interim results while it is set.
    */
   redact?: Array<TranscriptionRedaction>;
