@@ -71,7 +71,7 @@ describe("voice.speak", () => {
     const request = captured.requests[0];
     expect(captured.requests).toHaveLength(1);
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/tts");
+    expect(request?.url).toBe("https://api.grok.com/v1/tts");
     expect(request?.headers.get("content-type")).toBe("application/json");
     expect(request?.headers.get("accept")).toBe("*/*");
     expect(await request?.json()).toEqual(params);
@@ -146,7 +146,7 @@ describe("voice.transcribe", () => {
 
     const request = captured.requests[0];
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/stt");
+    expect(request?.url).toBe("https://api.grok.com/v1/stt");
     expect(request?.headers.get("content-type")).toMatch(/^multipart\/form-data; boundary=/);
     const entries = await formEntries(request);
     expect(entries.slice(0, -1)).toEqual([
@@ -363,9 +363,9 @@ describe("voice.list and voice.get", () => {
     await c.voice.get("custom/id");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/tts/voices",
-      "GET https://api.x.ai/v1/tts/voices/eve",
-      "GET https://api.x.ai/v1/tts/voices/custom%2Fid",
+      "GET https://api.grok.com/v1/tts/voices",
+      "GET https://api.grok.com/v1/tts/voices/eve",
+      "GET https://api.grok.com/v1/tts/voices/custom%2Fid",
     ]);
     expect(list.voices).toEqual([eve]);
     expect(list.voices[0]?.gender).toBe("female");
@@ -400,7 +400,7 @@ describe("voice.custom", () => {
     });
 
     const request = captured.requests[0];
-    expect(`${request?.method} ${request?.url}`).toBe("POST https://api.x.ai/v1/custom-voices");
+    expect(`${request?.method} ${request?.url}`).toBe("POST https://api.grok.com/v1/custom-voices");
     expect(request?.headers.get("content-type")).toMatch(/^multipart\/form-data; boundary=/);
     const entries = await formEntries(request);
     expect(entries.slice(0, -1)).toEqual([
@@ -440,8 +440,8 @@ describe("voice.custom", () => {
     await c.voice.custom.list({ limit: 50, pagination_token: "page_2" });
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/custom-voices",
-      "GET https://api.x.ai/v1/custom-voices?limit=50&pagination_token=page_2",
+      "GET https://api.grok.com/v1/custom-voices",
+      "GET https://api.grok.com/v1/custom-voices?limit=50&pagination_token=page_2",
     ]);
     expect(first.voices).toEqual([customVoice]);
     expect(first.pagination_token).toBe("page_2");
@@ -462,9 +462,9 @@ describe("voice.custom", () => {
     const deleted = await c.voice.custom.delete("nlbqfwie");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/custom-voices/nlbqfwie",
-      "PATCH https://api.x.ai/v1/custom-voices/nlbqfwie",
-      "DELETE https://api.x.ai/v1/custom-voices/nlbqfwie",
+      "GET https://api.grok.com/v1/custom-voices/nlbqfwie",
+      "PATCH https://api.grok.com/v1/custom-voices/nlbqfwie",
+      "DELETE https://api.grok.com/v1/custom-voices/nlbqfwie",
     ]);
     expect(captured.requests[1]?.headers.get("content-type")).toBe("application/json");
     expect(await captured.requests[1]?.json()).toEqual(changes);
@@ -481,7 +481,7 @@ describe("voice.custom", () => {
 
     const request = captured.requests[0];
     expect(`${request?.method} ${request?.url}`).toBe(
-      "GET https://api.x.ai/v1/custom-voices/nlbqfwie/audio",
+      "GET https://api.grok.com/v1/custom-voices/nlbqfwie/audio",
     );
     expect(request?.headers.get("accept")).toBe("*/*");
     expect(audio).toBeInstanceOf(BinaryResponse);
@@ -525,8 +525,8 @@ describe("voice.clientSecrets", () => {
     await c.voice.clientSecrets.create();
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "POST https://api.x.ai/v1/realtime/client_secrets",
-      "POST https://api.x.ai/v1/realtime/client_secrets",
+      "POST https://api.grok.com/v1/realtime/client_secrets",
+      "POST https://api.grok.com/v1/realtime/client_secrets",
     ]);
     expect(await captured.requests[0]?.json()).toEqual(params);
     expect(await captured.requests[1]?.json()).toEqual({});
@@ -553,8 +553,8 @@ describe("voice.calls", () => {
     });
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "POST https://api.x.ai/v1/realtime/calls/call_123/hangup",
-      "POST https://api.x.ai/v1/realtime/calls/call%2F456/refer",
+      "POST https://api.grok.com/v1/realtime/calls/call_123/hangup",
+      "POST https://api.grok.com/v1/realtime/calls/call%2F456/refer",
     ]);
     expect(await captured.requests[0]?.text()).toBe("");
     expect(await captured.requests[1]?.json()).toEqual({

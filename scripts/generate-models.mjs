@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes src/models.ts from the public HTTP docs catalog, plus aliases that other docs pages give.
- * Default: https://docs.x.ai/developers/models.md
+ * Default: https://docs.grok.com/developers/models.md
  */
 
 import { createHash } from "node:crypto";
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(fileURLToPath(new URL("..", import.meta.url)));
 const OUT = path.join(ROOT, "src/models.ts");
-const DEFAULT_URL = "https://docs.x.ai/developers/models.md";
+const DEFAULT_URL = "https://docs.grok.com/developers/models.md";
 const UA = "Mozilla/5.0 (compatible; xai-sdk-ts/0.1)";
 /** The catalog lists dated IDs only. The multi-agent guide names the model `grok-4.20-multi-agent`. */
 const LANGUAGE_MODEL_ALIASES = ["grok-4.20-multi-agent"];

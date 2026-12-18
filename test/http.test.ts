@@ -54,7 +54,7 @@ describe("http helpers", () => {
     const userinfo = ["fixture-user", "fixture-password"].join(":");
     const curl = formatCurl(
       "POST",
-      `https://${userinfo}@api.x.ai/v1/responses?api_key=leak`,
+      `https://${userinfo}@api.grok.com/v1/responses?api_key=leak`,
       headers,
       '{"prompt":"sensitive-prompt"}',
     );
@@ -69,7 +69,7 @@ describe("http helpers", () => {
     expect(curl).toContain("accept: application/json");
     expect(curl).toContain("Request body omitted");
     expect(curl).not.toContain("sensitive-prompt");
-    const multipartCurl = formatCurl("POST", "https://api.x.ai/v1/files", headers, new FormData());
+    const multipartCurl = formatCurl("POST", "https://api.grok.com/v1/files", headers, new FormData());
     expect(multipartCurl).toContain("Request body omitted");
   });
 });

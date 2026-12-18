@@ -56,9 +56,9 @@ describe("models.language", () => {
     await c.models.language.get("custom/alias");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/language-models",
-      "GET https://api.x.ai/v1/language-models/grok-4.6",
-      "GET https://api.x.ai/v1/language-models/custom%2Falias",
+      "GET https://api.grok.com/v1/language-models",
+      "GET https://api.grok.com/v1/language-models/grok-4.6",
+      "GET https://api.grok.com/v1/language-models/custom%2Falias",
     ]);
     expect(list.models).toEqual([languageModel]);
     expect(list.http.requestId).toBe("req_test");
@@ -73,7 +73,7 @@ describe("account", () => {
     const { http, ...info } = await client(fetch).account.apiKey();
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/api-key",
+      "GET https://api.grok.com/v1/api-key",
     ]);
     expect(info).toEqual(apiKeyInfo);
     expect(http.requestId).toBe("req_test");

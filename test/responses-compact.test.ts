@@ -43,7 +43,7 @@ describe("responses.compact", () => {
     const request = captured.requests[0];
     expect(captured.requests).toHaveLength(1);
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/responses/compact");
+    expect(request?.url).toBe("https://api.grok.com/v1/responses/compact");
     expect(await jsonBody(request)).toEqual(params);
     expect(compaction).toEqual(compactResponse);
     expect(http.status).toBe(200);

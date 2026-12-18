@@ -568,14 +568,14 @@ Besides your own functions, the API has built-in tools. Create them with the hel
 - `webSearch()` (`web_search`) searches the web. Options include `allowed_domains`, `excluded_domains`, `user_location`, and `search_context_size`.
 - `xSearch()` (`x_search`) searches posts on X. Options include `allowed_x_handles`, `excluded_x_handles`, `from_date`, and `to_date`.
 - `codeExecution()` (`code_interpreter`) writes and runs Python code to answer the prompt.
-- `collectionsSearch()` (`file_search`) searches the [collections](https://docs.x.ai/developers/files/collections) listed in `vector_store_ids`.
+- `collectionsSearch()` (`file_search`) searches the [collections](https://docs.grok.com/developers/files/collections) listed in `vector_store_ids`.
 - `imageGeneration()` (`image_generation`) creates or edits images.
 - `mcp()` (`mcp`) calls tools on the remote MCP server at `server_url`, identified by `server_label`.
 - `toolSearch()` (`tool_search`) loads the definitions of tools marked `defer_loading: true` when the model needs them, instead of putting every definition in the prompt.
 
 Two kinds of tools run in your application instead: `function` for your own functions, as shown in [Tools](#tools), and `shell`, where the model writes shell commands for your application to run, as shown in [Shell commands](#shell-commands). When you stream, calls to both arrive through the `client_tool_call` listener.
 
-The helpers return plain tool objects, so you can also write `{ type: "web_search" }` yourself. `Tool` autocompletes the known types and accepts any other `type`, such as a tool released after this SDK version, but it doesn't check options the way the helpers do. See the [SpaceXSI documentation](https://docs.x.ai) for each tool's options.
+The helpers return plain tool objects, so you can also write `{ type: "web_search" }` yourself. `Tool` autocompletes the known types and accepts any other `type`, such as a tool released after this SDK version, but it doesn't check options the way the helpers do. See the [SpaceXSI documentation](https://docs.grok.com) for each tool's options.
 
 ### Web search
 
@@ -643,7 +643,7 @@ The code runs in a sandbox with common libraries installed. The tool takes no op
 
 ### Collections search
 
-Search documents you've added to [collections](https://docs.x.ai/developers/files/collections):
+Search documents you've added to [collections](https://docs.grok.com/developers/files/collections):
 
 ```ts
 import { collectionsSearch } from "@grok/sdk/tools";
@@ -749,7 +749,7 @@ console.log(response.watermarked);
 
 With `stream: true`, `stream.watermarked` is available as soon as `create()` returns, like `stream.http`.
 
-Watermarking is on by default for supported models from November 7, 2026. Opting out is a team setting for each model in the SpaceXSI Console, not a code change. See [Output Watermarking](https://docs.x.ai/developers/advanced-api-usage/watermarking) for the supported models and how to opt out.
+Watermarking is on by default for supported models from November 7, 2026. Opting out is a team setting for each model in the SpaceXSI Console, not a code change. See [Output Watermarking](https://docs.grok.com/developers/advanced-api-usage/watermarking) for the supported models and how to opt out.
 
 ## Image generation
 
@@ -1005,7 +1005,7 @@ await client.batches.requests.add(batch.batch_id, {
 });
 ```
 
-Each `batch_request` holds one request. `responses` takes the same `CreateParams` as `client.responses.create()`, including the `store: false` default, and its result comes back as a `chat_get_completion` response. `image_generation`, `image_edit`, `video_generation`, and `video_extension` take the request body of the matching REST endpoint. Results can come back in any order, so give each request a `batch_request_id` that is unique within the batch. Not every model accepts batch requests; each [model page](https://docs.x.ai/developers/models) lists its Batch API support.
+Each `batch_request` holds one request. `responses` takes the same `CreateParams` as `client.responses.create()`, including the `store: false` default, and its result comes back as a `chat_get_completion` response. `image_generation`, `image_edit`, `video_generation`, and `video_extension` take the request body of the matching REST endpoint. Results can come back in any order, so give each request a `batch_request_id` that is unique within the batch. Not every model accepts batch requests; each [model page](https://docs.grok.com/developers/models) lists its Batch API support.
 
 Wait until every request has finished, then read the results:
 
@@ -1039,7 +1039,7 @@ const speech = await client.voice.speak({
 await writeFile("welcome.mp3", await speech.bytes());
 ```
 
-Shape the delivery with [speech tags](https://docs.x.ai/developers/model-capabilities/audio/text-to-speech#speech-tags) in the text. Inline tags such as `[pause]`, `[long-pause]`, and `[laugh]` go where the sound should happen, and wrapping tags such as `<whisper>It's a secret.</whisper>` change how the enclosed text is spoken. The API doesn't report mistakes in tags, so TypeScript checks string literals as you type: it flags unknown tags such as `[laff]` and suggests the closest one, and it catches wrapping tags that are never closed, closed without being opened, or closed in the wrong order. Bracketed text counts as a tag when it's a known tag, has a hyphen, or resembles a known tag, so text such as `[they]` in a quote is read aloud and isn't flagged. To use a tag released after this SDK version, add `as UnsafeSpeechText` to the text, which skips the check. Searching for `UnsafeSpeechText` then finds every tag to clean up once the SDK knows it:
+Shape the delivery with [speech tags](https://docs.grok.com/developers/model-capabilities/audio/text-to-speech#speech-tags) in the text. Inline tags such as `[pause]`, `[long-pause]`, and `[laugh]` go where the sound should happen, and wrapping tags such as `<whisper>It's a secret.</whisper>` change how the enclosed text is spoken. The API doesn't report mistakes in tags, so TypeScript checks string literals as you type: it flags unknown tags such as `[laff]` and suggests the closest one, and it catches wrapping tags that are never closed, closed without being opened, or closed in the wrong order. Bracketed text counts as a tag when it's a known tag, has a hyphen, or resembles a known tag, so text such as `[they]` in a quote is read aloud and isn't flagged. To use a tag released after this SDK version, add `as UnsafeSpeechText` to the text, which skips the check. Searching for `UnsafeSpeechText` then finds every tag to clean up once the SDK knows it:
 
 ```ts
 import { type UnsafeSpeechText } from "@grok/sdk";
@@ -1101,7 +1101,7 @@ const redacted = await client.voice.transcribe({
 console.log(redacted.text); // "My card number is [CREDIT_CARD_1]."
 ```
 
-`pii` does not cover card or bank details, so add `pci`, `bank_account`, and `routing_number` for those. If redaction cannot run, the request fails with a 503 rather than returning an unredacted transcript. Redaction is billed per hour of audio on top of transcription. The streaming endpoint at `wss://api.x.ai/v1/stt` takes the same `redact` query parameters and sends no interim results while it is set.
+`pii` does not cover card or bank details, so add `pci`, `bank_account`, and `routing_number` for those. If redaction cannot run, the request fails with a 503 rather than returning an unredacted transcript. Redaction is billed per hour of audio on top of transcription. The streaming endpoint at `wss://api.grok.com/v1/stt` takes the same `redact` query parameters and sends no interim results while it is set.
 
 Clone a voice from a reference clip of up to 120 seconds with `client.voice.custom.create()`. Creating custom voices through the API requires an Enterprise plan:
 
@@ -1263,7 +1263,7 @@ const modelInfo = await client.models.get(model);
 console.log(modelInfo);
 ```
 
-`KnownModelId` is generated from the [SpaceXSI model documentation](https://docs.x.ai/developers/models). Use it when you want strict validation against the models known to this SDK release.
+`KnownModelId` is generated from the [SpaceXSI model documentation](https://docs.grok.com/developers/models). Use it when you want strict validation against the models known to this SDK release.
 
 Image generation models have their own catalog, which includes modalities, aliases, and pricing. `ImageModelId` and `KnownImageModelId` work the same way as the text model types:
 
@@ -1338,7 +1338,7 @@ const response = await client.responses.create({
 console.log(response.service_tier);
 ```
 
-See [Priority Processing](https://docs.x.ai/developers/advanced-api-usage/priority-processing) for rates.
+See [Priority Processing](https://docs.grok.com/developers/advanced-api-usage/priority-processing) for rates.
 
 ## Pagination
 

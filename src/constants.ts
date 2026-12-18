@@ -1,6 +1,6 @@
 import { SDK_VERSION } from "./version.js";
 
-export const DEFAULT_BASE_URL = "https://api.x.ai/v1";
+export const DEFAULT_BASE_URL = "https://api.grok.com/v1";
 export const DEFAULT_TIMEOUT_MS = 3_600_000;
 export const DEFAULT_IDLE_TIMEOUT_MS = 60_000;
 /**
