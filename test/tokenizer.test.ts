@@ -27,7 +27,7 @@ describe("tokenizer.encode", () => {
     const request = captured.requests[0];
     expect(captured.requests).toHaveLength(1);
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/tokenize-text");
+    expect(request?.url).toBe("https://api.grok.com/v1/tokenize-text");
     expect(request?.headers.get("content-type")).toBe("application/json");
     expect(await request?.json()).toEqual(params);
 

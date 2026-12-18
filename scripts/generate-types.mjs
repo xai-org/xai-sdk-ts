@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Generates src/generated/types.ts from the official SpaceXSI HTTP OpenAPI spec and saves the spec, byte for
- * byte, in spec/openapi.json. Default: https://api.x.ai/api-docs/openapi.json
+ * byte, in spec/openapi.json. Default: https://api.grok.com/api-docs/openapi.json
  *
  * Fails when the spec has a path that scripts/openapi-paths.mjs neither keeps nor ignores.
  * `--check` regenerates from spec/openapi.json and fails if src/generated/types.ts doesn't match.
@@ -23,7 +23,7 @@ const ROOT = path.join(fileURLToPath(new URL("..", import.meta.url)));
 const CLI = path.join(ROOT, "node_modules/openapi-typescript/bin/cli.js");
 const OUT = path.join(ROOT, "src/generated/types.ts");
 const SNAPSHOT = path.join(ROOT, "spec/openapi.json");
-const DEFAULT_URL = "https://api.x.ai/api-docs/openapi.json";
+const DEFAULT_URL = "https://api.grok.com/api-docs/openapi.json";
 const UA = "Mozilla/5.0 (compatible; xai-sdk-ts/0.1)";
 
 function isUrl(ref) {

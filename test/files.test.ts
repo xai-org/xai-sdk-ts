@@ -31,7 +31,7 @@ describe("files.upload", () => {
     const request = captured.requests[0];
     expect(captured.requests).toHaveLength(1);
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/files");
+    expect(request?.url).toBe("https://api.grok.com/v1/files");
     expect(request?.headers.get("content-type")).toMatch(/^multipart\/form-data; boundary=/);
     expect(request?.headers.get("accept")).toBe("application/json");
 
@@ -98,7 +98,7 @@ describe("files.list", () => {
   it("sorts by creation time by default", async () => {
     const { fetch, captured } = mockFetch(() => jsonResponse({ data: [] }));
     const res = await client(fetch).files.list();
-    expect(captured.requests[0]?.url).toBe("https://api.x.ai/v1/files?sort_by=created_at");
+    expect(captured.requests[0]?.url).toBe("https://api.grok.com/v1/files?sort_by=created_at");
     expect(res.data).toEqual([]);
   });
 });
@@ -111,8 +111,8 @@ describe("files.get and files.delete", () => {
     await c.files.get("file/../1");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      `GET https://api.x.ai/v1/files/${fileObject.id}`,
-      "GET https://api.x.ai/v1/files/file%2F..%2F1",
+      `GET https://api.grok.com/v1/files/${fileObject.id}`,
+      "GET https://api.grok.com/v1/files/file%2F..%2F1",
     ]);
     expect(res).toEqual({ ...fileObject, http: res.http });
   });
@@ -122,7 +122,7 @@ describe("files.get and files.delete", () => {
     const res = await client(fetch).files.delete("file_1");
 
     expect(captured.requests[0]?.method).toBe("DELETE");
-    expect(captured.requests[0]?.url).toBe("https://api.x.ai/v1/files/file_1");
+    expect(captured.requests[0]?.url).toBe("https://api.grok.com/v1/files/file_1");
     expect(res.id).toBe("file_1");
     expect(res.deleted).toBe(true);
     expect(res.http.requestId).toBe("req_test");
@@ -141,7 +141,7 @@ describe("files.content", () => {
     const res = await client(fetch).files.content("file_1");
 
     expect(captured.requests[0]?.method).toBe("GET");
-    expect(captured.requests[0]?.url).toBe("https://api.x.ai/v1/files/file_1/content");
+    expect(captured.requests[0]?.url).toBe("https://api.grok.com/v1/files/file_1/content");
     expect(captured.requests[0]?.headers.get("accept")).toBe("*/*");
     expect(res).toBeInstanceOf(BinaryResponse);
     expect(res.contentType).toBe("application/octet-stream");
@@ -153,7 +153,7 @@ describe("files.content", () => {
     const { fetch, captured } = mockFetch(() => new Response("extracted text"));
     const res = await client(fetch).files.content("file_1", { format: "text" });
 
-    expect(captured.requests[0]?.url).toBe("https://api.x.ai/v1/files/file_1/content?format=text");
+    expect(captured.requests[0]?.url).toBe("https://api.grok.com/v1/files/file_1/content?format=text");
     expect(await (await res.blob()).text()).toBe("extracted text");
   });
 });
@@ -168,8 +168,8 @@ describe("files public URLs", () => {
     await c.files.createPublicUrl("file_1");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "POST https://api.x.ai/v1/files/file_1/public-url",
-      "POST https://api.x.ai/v1/files/file_1/public-url",
+      "POST https://api.grok.com/v1/files/file_1/public-url",
+      "POST https://api.grok.com/v1/files/file_1/public-url",
     ]);
     expect(captured.requests[0]?.headers.get("content-type")).toBe("application/json");
     expect(await captured.requests[0]?.json()).toEqual({ expires_after: 86_400 });
@@ -193,7 +193,7 @@ describe("files public URLs", () => {
 
     const request = captured.requests[0];
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/files/file_1/public-url/revoke");
+    expect(request?.url).toBe("https://api.grok.com/v1/files/file_1/public-url/revoke");
     expect(request?.headers.get("content-type")).toBeNull();
     expect(await request?.text()).toBe("");
     expect(revoked).toEqual({ id: "file_1", revoked: true, public_url: publicUrl, http: revoked.http });

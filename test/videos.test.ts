@@ -76,7 +76,7 @@ describe("videos.generate", () => {
     const request = captured.requests[0];
     expect(captured.requests).toHaveLength(1);
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/videos/generations");
+    expect(request?.url).toBe("https://api.grok.com/v1/videos/generations");
     expect(request?.headers.get("content-type")).toBe("application/json");
     expect(await jsonBody(request)).toEqual(params);
 
@@ -233,8 +233,8 @@ describe("videos.edit and videos.extend", () => {
     const extended = await c.videos.extend(extension);
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "POST https://api.x.ai/v1/videos/edits",
-      "POST https://api.x.ai/v1/videos/extensions",
+      "POST https://api.grok.com/v1/videos/edits",
+      "POST https://api.grok.com/v1/videos/extensions",
     ]);
     expect(await jsonBody(captured.requests[0])).toEqual(edit);
     expect(await jsonBody(captured.requests[1])).toEqual(extension);
@@ -283,8 +283,8 @@ describe("videos.get", () => {
     await c.videos.get("req/1");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/videos/req_1",
-      "GET https://api.x.ai/v1/videos/req%2F1",
+      "GET https://api.grok.com/v1/videos/req_1",
+      "GET https://api.grok.com/v1/videos/req%2F1",
     ]);
     expect(res.status).toBe("done");
     expect(res.video).toEqual(doneResponse.video);
@@ -347,7 +347,7 @@ describe("videos.wait", () => {
     const res = await pending;
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual(
-      Array(3).fill("GET https://api.x.ai/v1/videos/req_1"),
+      Array(3).fill("GET https://api.grok.com/v1/videos/req_1"),
     );
     expect(res.status).toBe("done");
     expect(res.video?.url).toBe(doneResponse.video.url);
@@ -446,9 +446,9 @@ describe("models.video", () => {
     await c.models.video.get("custom/alias");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/video-generation-models",
-      "GET https://api.x.ai/v1/video-generation-models/grok-imagine-video-1.5",
-      "GET https://api.x.ai/v1/video-generation-models/custom%2Falias",
+      "GET https://api.grok.com/v1/video-generation-models",
+      "GET https://api.grok.com/v1/video-generation-models/grok-imagine-video-1.5",
+      "GET https://api.grok.com/v1/video-generation-models/custom%2Falias",
     ]);
     expect(list.models).toEqual([videoModel]);
     expect(list.http.requestId).toBe("req_test");

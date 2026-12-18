@@ -4,6 +4,11 @@ All notable changes to the SpaceXSI TypeScript SDK will be documented in this fi
 
 ## [Unreleased]
 
+### Changed
+
+- **Behavior change:** The default `baseURL` is now `https://api.grok.com/v1`, so a client without `baseURL` sends requests to `api.grok.com`, and the realtime WebSocket connects to `wss://api.grok.com/v1/realtime`. `https://api.x.ai/v1` keeps working. If a firewall allowlist, proxy, Content Security Policy, or test mock names `api.x.ai`, add `api.grok.com` or pass `baseURL: "https://api.x.ai/v1"`.
+- Documentation links now point to `docs.grok.com`.
+
 ## [0.2.16] - 2026-12-17
 
 ### Added

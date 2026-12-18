@@ -224,14 +224,14 @@ afterEach(async () => {
 
 describe("buildRealtimeURL", () => {
   it("converts https and http base URLs and appends query parameters", () => {
-    expect(buildRealtimeURL("https://api.x.ai/v1")).toBe("wss://api.x.ai/v1/realtime");
-    expect(buildRealtimeURL("https://api.x.ai/v1/")).toBe("wss://api.x.ai/v1/realtime");
+    expect(buildRealtimeURL("https://api.grok.com/v1")).toBe("wss://api.grok.com/v1/realtime");
+    expect(buildRealtimeURL("https://api.grok.com/v1/")).toBe("wss://api.grok.com/v1/realtime");
     expect(buildRealtimeURL("http://localhost:8080/v1")).toBe("ws://localhost:8080/v1/realtime");
     expect(buildRealtimeURL("wss://custom.x.ai/v1")).toBe("wss://custom.x.ai/v1/realtime");
     expect(buildRealtimeURL("ws://127.0.0.1:9000/v1")).toBe("ws://127.0.0.1:9000/v1/realtime");
 
     const withParams = new URL(
-      buildRealtimeURL("https://api.x.ai/v1", {
+      buildRealtimeURL("https://api.grok.com/v1", {
         model: "grok-voice-latest",
         call_id: "call_123",
         conversation_id: "conv_456",
@@ -247,7 +247,7 @@ describe("buildRealtimeURL", () => {
   });
 
   it("rejects unsupported URL protocols", () => {
-    expect(() => buildRealtimeURL("ftp://api.x.ai/v1")).toThrow(TypeError);
+    expect(() => buildRealtimeURL("ftp://api.grok.com/v1")).toThrow(TypeError);
   });
 });
 
@@ -255,7 +255,7 @@ describe("client.voice.realtime.connect (server auth)", () => {
   it("sends Authorization and SDK headers via WebSocket init options", async () => {
     const client = new Grok({
       apiKey: "server-api-key",
-      baseURL: "https://api.x.ai/v1",
+      baseURL: "https://api.grok.com/v1",
       defaultHeaders: { "X-Team": "voice-eng", "X-Override": "from-default" },
     });
 
@@ -275,7 +275,7 @@ describe("client.voice.realtime.connect (server auth)", () => {
     const ws = MockWebSocket.instances[0]!;
     expect(ws.binaryType).toBe("arraybuffer");
     expect(ws.url).toBe(
-      "wss://api.x.ai/v1/realtime?model=grok-voice-latest&call_id=call_abc&conversation_id=conv_xyz&reasoning.effort=high",
+      "wss://api.grok.com/v1/realtime?model=grok-voice-latest&call_id=call_abc&conversation_id=conv_xyz&reasoning.effort=high",
     );
     expect(conn.url).toBe(ws.url);
 
@@ -325,7 +325,7 @@ describe("connectRealtime (ephemeral client secret auth)", () => {
 
       const ws = MockWebSocket.instances[0]!;
       expect(ws.url).toBe(
-        "wss://api.x.ai/v1/realtime?model=grok-voice-latest&conversation_id=conv_1&reasoning.effort=none",
+        "wss://api.grok.com/v1/realtime?model=grok-voice-latest&conversation_id=conv_1&reasoning.effort=none",
       );
       expect(ws.init).toEqual(["xai-client-secret.test-placeholder"]);
       expect(conn.isOpen).toBe(true);
@@ -785,7 +785,7 @@ describe("RealtimeConnection messaging, events, and iteration", () => {
   });
 
   it("preserves Blob frame ordering and drops in-flight Blobs after close", async () => {
-    const ws = new MockWebSocket("wss://api.x.ai/v1/realtime");
+    const ws = new MockWebSocket("wss://api.grok.com/v1/realtime");
     ws.readyState = 1;
     const conn = new RealtimeConnection(ws, { url: ws.url });
     // Constructor sets binaryType even when constructed directly.
@@ -1044,7 +1044,7 @@ describe("RealtimeConnection messaging, events, and iteration", () => {
   });
 
   it("handles a pre-closed WebSocket in new RealtimeConnection() immediately", async () => {
-    const ws = new MockWebSocket("wss://api.x.ai/v1/realtime");
+    const ws = new MockWebSocket("wss://api.grok.com/v1/realtime");
     ws.readyState = 3;
     const conn = new RealtimeConnection(ws, { url: ws.url });
     expect(conn.isOpen).toBe(false);

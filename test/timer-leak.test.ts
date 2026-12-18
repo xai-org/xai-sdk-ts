@@ -15,7 +15,7 @@ describe("request timeout and idle timers do not keep the process alive", () => 
     // A baseURL without a scheme makes `new Request(url, ...)` throw after the attempt timer is armed.
     const client = new SpaceXSI({
       apiKey: "test-key",
-      baseURL: "api.x.ai/v1",
+      baseURL: "api.grok.com/v1",
       fetch,
       maxRetries: 0,
       timeout: 3_600_000,

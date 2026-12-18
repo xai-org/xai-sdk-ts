@@ -38,7 +38,7 @@ describe("responses.create", () => {
     const res = await client(fetch).responses.create(createBody);
 
     expect(captured.requests).toHaveLength(1);
-    expect(captured.requests[0]?.url).toBe("https://api.x.ai/v1/responses");
+    expect(captured.requests[0]?.url).toBe("https://api.grok.com/v1/responses");
     expect(captured.requests[0]?.method).toBe("POST");
     expect(captured.requests[0]?.redirect).toBe("error");
     expect(captured.requests[0]?.headers.get("authorization")).toBe("Bearer test-key");
@@ -245,11 +245,11 @@ describe("responses.create", () => {
     await c.models.get("grok-4.6");
     const urls = captured.requests.map((r) => `${r.method} ${r.url}`);
     expect(urls).toEqual([
-      "GET https://api.x.ai/v1/responses/resp_123",
-      "DELETE https://api.x.ai/v1/responses/resp_123",
-      "GET https://api.x.ai/v1/responses/resp_123/input_items?after=item_1&limit=5&order=desc",
-      "GET https://api.x.ai/v1/models",
-      "GET https://api.x.ai/v1/models/grok-4.6",
+      "GET https://api.grok.com/v1/responses/resp_123",
+      "DELETE https://api.grok.com/v1/responses/resp_123",
+      "GET https://api.grok.com/v1/responses/resp_123/input_items?after=item_1&limit=5&order=desc",
+      "GET https://api.grok.com/v1/models",
+      "GET https://api.grok.com/v1/models/grok-4.6",
     ]);
   });
 });

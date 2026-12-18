@@ -63,7 +63,7 @@ describe("images.generate", () => {
     const request = captured.requests[0];
     expect(captured.requests).toHaveLength(1);
     expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://api.x.ai/v1/images/generations");
+    expect(request?.url).toBe("https://api.grok.com/v1/images/generations");
     expect(request?.headers.get("content-type")).toBe("application/json");
     expect(request?.headers.get("accept")).toBe("application/json");
     expect(await jsonBody(request)).toEqual(params);
@@ -136,8 +136,8 @@ describe("images.edit", () => {
     await c.images.edit({ model, prompt: "Add a hat", image: { file_id: "file_123" } });
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "POST https://api.x.ai/v1/images/edits",
-      "POST https://api.x.ai/v1/images/edits",
+      "POST https://api.grok.com/v1/images/edits",
+      "POST https://api.grok.com/v1/images/edits",
     ]);
     expect(await jsonBody(captured.requests[0])).toEqual({
       model,
@@ -300,9 +300,9 @@ describe("models.image", () => {
     await c.models.image.get("custom/alias");
 
     expect(captured.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "GET https://api.x.ai/v1/image-generation-models",
-      "GET https://api.x.ai/v1/image-generation-models/grok-imagine-image-2.0",
-      "GET https://api.x.ai/v1/image-generation-models/custom%2Falias",
+      "GET https://api.grok.com/v1/image-generation-models",
+      "GET https://api.grok.com/v1/image-generation-models/grok-imagine-image-2.0",
+      "GET https://api.grok.com/v1/image-generation-models/custom%2Falias",
     ]);
     expect(list.models).toEqual([imageModel]);
     expect(list.http.requestId).toBe("req_test");

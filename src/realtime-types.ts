@@ -980,7 +980,7 @@ export type ConnectRealtimeOptions = {
   conversation_id?: string;
   /** Reasoning settings applied at connection time via the `reasoning.effort` query parameter. */
   reasoning?: RealtimeReasoningConfig;
-  /** Base API URL. Defaults to `https://api.x.ai/v1`. `https:` becomes `wss:` and `http:` becomes `ws:`. */
+  /** Base API URL. Defaults to `https://api.grok.com/v1`. `https:` becomes `wss:` and `http:` becomes `ws:`. */
   baseURL?: string;
   /** Abort signal to cancel the connection attempt before it opens. */
   signal?: AbortSignal;
